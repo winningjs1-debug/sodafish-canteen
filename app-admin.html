@@ -429,6 +429,13 @@ textarea.search{resize:vertical;line-height:1.6}
       <button class="btn primary" id="batchAll" type="button" style="margin-top:8px">🚀 补发所有已配好链接的订单</button>
       <p class="note" id="batchMsg"></p>
     </div>
+    <div class="pub-box" style="margin-bottom:12px">
+      <div class="pub-title">✓ 快速核对 · 免赞赏直发</div>
+      <p class="note">单子多时不用逐单点核对：「批量核对到账」把所有待核对订单一次性标记到账；开启「免赞赏直发」后，新订单自动进入可发放状态，读者打赏随心、不赏也照常发。</p>
+      <div class="jk-row" style="margin-top:6px"><span class="jk-lab">批量核对待发订单</span><button class="btn sm primary" id="batchApprove" type="button">✓ 批量核对到账（<span id="batchApproveN">0</span> 单）</button></div>
+      <div class="jk-row"><span class="jk-lab">免赞赏直发</span><div class="switch" id="noTipSw" title="开启后新单自动核对，无需逐单点确认"></div><span class="note" id="noTipMsg" style="margin-left:8px"></span></div>
+      <div class="jk-row"><span class="jk-lab" style="white-space:nowrap">QQ 邮箱验证</span><div class="switch" id="otpSw" title="关闭后下单无需邮箱码，与书目上架状态无关"></div><span class="note" id="otpMsg" style="margin-left:8px;flex:1">开启时读者需填 QQ 收 6 位码才能下单</span></div>
+    </div>
     <div class="tablewrap">
       <table>
         <thead>
@@ -785,7 +792,7 @@ textarea.search{resize:vertical;line-height:1.6}
   };
   var unwrap = function (r) { if (r && r.error) throw r.error; return r ? r.data : null; };
 
-  var state = { ballots: [], books: {}, bookRows: [], tally: {}, overview: {}, notes: [], comments: [], shop: [], bookLinks: {}, qr: "", avatar: "", notice: "", openPass: "鱼鱼咕嘟12", tab: "orders", filter: "all", q: "", ready: false, editing: null, stageSel: "cooking", _localDirty: false, _pushedSig: "" };
+  var state = { ballots: [], books: {}, bookRows: [], tally: {}, overview: {}, notes: [], comments: [], shop: [], bookLinks: {}, qr: "", avatar: "", notice: "", openPass: "鱼鱼咕嘟12", noTipDeliver: false, otpEnabled: true, tab: "orders", filter: "all", q: "", ready: false, editing: null, stageSel: "cooking", _localDirty: false, _pushedSig: "" };
 
   /* ---------- 口令 ---------- */
   function unlock() {
@@ -844,6 +851,22 @@ textarea.search{resize:vertical;line-height:1.6}
       } catch (e) {}
     } catch (e) {}
   }
+  /* 免赞赏直发：开关开启时，把所有「待核对」订单自动标记为已核对，
+     这样配好链接的书就能自动发放，读者打赏与否都不影响领取。 */
+  async function autoApproveIfEnabled() {
+    if (!state.noTipDeliver) return;
+    var pend = (state.shop || []).filter(function (s) { return s.status === "待核对"; });
+    if (!pend.length) return;
+    for (var i = 0; i < pend.length; i++) {
+      try {
+        var r = unwrap(await cloud.database.rpc("soda_admin_review", {
+          p_pass: ADMIN_PASS, p_order_no: pend[i].order_no, p_action: "approve"
+        }));
+        if (!r || !r.error) { pend[i].status = "已核对"; pend[i].reviewed_at = new Date().toISOString(); }
+      } catch (e) {}
+    }
+    state._localDirty = true;
+  }
   async function pushSharedOrders(force) {
     try {
       var sig = shopSig(state.shop);
@@ -891,6 +914,7 @@ textarea.search{resize:vertical;line-height:1.6}
       state.qr = settings.wechat_qr || "";
       state.avatar = settings.admin_avatar || "";
       state.notice = settings.shop_notice || "";
+      state.noTipDeliver = settings.no_tip_deliver === "1";
       /* 开业密码回填：没有 open_pass 记录时用默认口令；用户正在输入时不打断 */
       state.openPass = Object.prototype.hasOwnProperty.call(settings, "open_pass") ? (settings.open_pass || "") : SODA_OPEN_PASS_DEFAULT;
       if (document.activeElement !== $("openPassEdit")) $("openPassEdit").value = state.openPass;
@@ -904,7 +928,12 @@ textarea.search{resize:vertical;line-height:1.6}
       var bl = unwrap(res[8]) || [];
       state.bookLinks = {};
       bl.forEach(function (r) { state.bookLinks[r.book_code] = { url: r.url || "", pwd: r.pwd || "" }; });
+      try {
+        var oc = await (await fetch("/api/otp/config", { cache: "no-store" })).json();
+        if (oc && typeof oc.enabled === "boolean") state.otpEnabled = oc.enabled;
+      } catch (e) {}
       await mergeSharedOrders();
+      await autoApproveIfEnabled();
       await pushSharedOrders(!!state._localDirty);
       state._localDirty = false;
       $("errBox").hidden = true;
@@ -1033,6 +1062,11 @@ textarea.search{resize:vertical;line-height:1.6}
 
   function renderShop() {
     renderBatch();
+    var waiting = (state.shop || []).filter(function (s) { return s.status === "待核对"; }).length;
+    var bn = $("batchApproveN"); if (bn) bn.textContent = waiting;
+    var bbtn = $("batchApprove"); if (bbtn) bbtn.disabled = !waiting;
+    var sw = $("noTipSw"); if (sw) sw.classList.toggle("on", !!state.noTipDeliver);
+    var os = $("otpSw"); if (os) os.classList.toggle("on", !!state.otpEnabled);
     var o = state.overview || {};
     $("kShopWait").textContent = o.orders_pending || 0;
     $("kShopToday").textContent = o.orders_today || 0;
@@ -1789,6 +1823,71 @@ textarea.search{resize:vertical;line-height:1.6}
       shopAct("deliver", no, url.trim(), code.trim());
     } else {
       shopAct(act, no);
+    }
+  });
+
+  /* ---------- 批量核对到账 / 免赞赏直发开关 ---------- */
+  $("batchApprove").addEventListener("click", async function () {
+    var pend = (state.shop || []).filter(function (s) { return s.status === "待核对"; });
+    if (!pend.length) { showBatchMsg("没有待核对的订单。"); return; }
+    var btn = $("batchApprove"); btn.disabled = true;
+    var ok = 0, fail = 0;
+    for (var i = 0; i < pend.length; i++) {
+      try {
+        var r = unwrap(await cloud.database.rpc("soda_admin_review", {
+          p_pass: ADMIN_PASS, p_order_no: pend[i].order_no, p_action: "approve"
+        }));
+        if (r && r.error) fail++; else ok++;
+      } catch (err) { fail++; }
+    }
+    state._localDirty = true;
+    await load();
+    showBatchMsg("✅ 已批量核对 " + ok + " 单" + (fail ? "，" + fail + " 单失败" : "") + "；配好链接的书会自动发放。");
+  });
+  function showBatchMsg(t) {
+    var el = $("batchMsg"); if (!el) return;
+    el.textContent = t;
+    clearTimeout(showBatchMsg._t);
+    showBatchMsg._t = setTimeout(function () { if (el.textContent === t) el.textContent = ""; }, 8000);
+  }
+  $("noTipSw").addEventListener("click", async function () {
+    var sw = $("noTipSw"), next = !state.noTipDeliver;
+    sw.classList.toggle("on", next);
+    try {
+      var r = unwrap(await cloud.database.rpc("soda_admin_set_setting", {
+        p_pass: ADMIN_PASS, p_key: "no_tip_deliver", p_value: next ? "1" : "0"
+      }));
+      if (r && r.error) throw new Error(r.error);
+      state.noTipDeliver = next;
+      if (next) { await autoApproveIfEnabled(); await load(); }
+      var msg = $("noTipMsg");
+      msg.textContent = next ? "已开启：新单自动核对" : "已关闭";
+      setTimeout(function () { if (msg.textContent.indexOf("已") === 0) msg.textContent = ""; }, 6000);
+    } catch (err) {
+      sw.classList.toggle("on", !next);
+      $("errBox").hidden = false;
+      $("errBox").textContent = "保存免赞赏开关失败：" + ((err && (err.message || err)) || "网络异常");
+    }
+  });
+
+  $("otpSw").addEventListener("click", async function () {
+    var sw = $("otpSw"), next = !state.otpEnabled;
+    sw.classList.toggle("on", next);
+    try {
+      var resp = await fetch("/api/otp/config/set", {
+        method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+        body: JSON.stringify({ pass: ADMIN_PASS, enabled: next })
+      });
+      var d = await resp.json();
+      if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+      state.otpEnabled = next;
+      var msg = $("otpMsg");
+      msg.textContent = next ? "已开启：下单需 QQ 邮箱验证" : "已关闭：下单无需邮箱码";
+      setTimeout(function () { if (msg.textContent.indexOf("已") === 0) msg.textContent = "开启时读者需填 QQ 收 6 位码才能下单"; }, 8000);
+    } catch (err) {
+      sw.classList.toggle("on", !next);
+      $("errBox").hidden = false;
+      $("errBox").textContent = "保存邮箱验证开关失败：" + ((err && (err.message || err)) || "网络异常");
     }
   });
 
