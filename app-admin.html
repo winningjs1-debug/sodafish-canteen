@@ -311,6 +311,15 @@ textarea.search{resize:vertical;line-height:1.6}
 .msg-ok{font-family:var(--mono);font-size:11px;color:var(--green)}
 .st-on{color:var(--green)}
 .st-off{color:var(--muted-2)}
+/* ---------- 营业时间：循环固定时段 ---------- */
+.hr-day{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:5px 8px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);color:var(--muted-2);font-size:11px;cursor:pointer;user-select:none;transition:all .18s}
+.hr-day.on{background:var(--maroon);border-color:var(--maroon-deep);color:var(--cream)}
+.hr-win{display:flex;gap:8px;align-items:center;margin-top:8px}
+.hr-win input[type=time]{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--cream);font-family:var(--mono);font-size:12px;color-scheme:dark}
+.hr-win .hr-del{border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted-2);font-size:12px;padding:6px 10px;cursor:pointer}
+.hr-status{font-family:var(--mono);font-size:11.5px;color:var(--brass);line-height:1.8;margin-top:10px}
+.hr-status .open{color:var(--green)}
+.hr-status .closed{color:var(--maroon-hi)}
 </style>
 </head>
 <body>
@@ -341,6 +350,9 @@ textarea.search{resize:vertical;line-height:1.6}
     <button class="tab" type="button" data-tab="comments">讨论区 <b id="tabNComments">0</b></button>
     <button class="tab" type="button" data-tab="publish" style="color:var(--brass);font-weight:600">⏰ 定时上架 <b id="tabNPub">0</b></button>
     <button class="tab" type="button" data-tab="music" style="color:var(--brass);font-weight:600">🎵 点播机</button>
+    <button class="tab" type="button" data-tab="openpass" style="color:var(--brass);font-weight:600">🔑 开业密码</button>
+    <button class="tab" type="button" data-tab="hours" style="color:var(--brass);font-weight:600">🕒 营业时间</button>
+    <button class="tab" type="button" data-tab="sync" style="color:var(--brass);font-weight:600">💾 数据同步</button>
   </nav>
 
   <section class="cards" id="cardsOrders">
@@ -623,6 +635,59 @@ textarea.search{resize:vertical;line-height:1.6}
     </div>
   </div>
 
+  <!-- 开业密码：读者进店口令 -->
+  <div class="panel panel-single" id="panelOpenPass" hidden>
+    <div class="pub-hero">
+      <div class="pub-title">🔑 开业密码 · 进店口令</div>
+      <p>设置后，读者进入食堂必须输入这里的<b>最新口令</b>。随时修改，保存后所有设备刷新即生效；之前输过旧口令的设备会被重新拦下。<b>清空后保存</b>即可取消进店密码。默认口令是 <code style="font-family:var(--mono)">鱼鱼咕嘟12</code>。</p>
+    </div>
+    <div style="padding:0 18px 18px">
+      <div class="jk-btns" style="flex-wrap:wrap">
+        <input id="openPassEdit" type="text" maxlength="40" placeholder="今日进店口令，例如 鱼鱼咕嘟12" autocomplete="off" spellcheck="false" style="max-width:340px;flex:1 1 260px">
+        <button class="btn primary" id="openPassSave" type="button">💾 保存开业密码</button>
+        <span class="msg-ok" id="openPassMsg"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 营业时间：循环固定时段，打烊时口令正确也进不去 -->
+  <div class="panel panel-single" id="panelHours" hidden>
+    <div class="pub-hero">
+      <div class="pub-title">🕒 营业时间 · 自动打烊</div>
+      <p>按<b>北京时间</b>精确判定，每天循环固定时段。打烊后读者即使口令正确也进不去食堂；到点门会自动弹回。关掉开关即全天开放。可设多段营业时间（如 09:00–12:00、18:00–22:00），结束时间早于开始时间表示跨零点。</p>
+    </div>
+    <div style="padding:0 18px 18px">
+      <div class="jk-row"><span class="jk-lab">启用打烊限制</span><div class="switch" id="hoursSw" title="关闭则全天可进（仍需口令）"></div></div>
+      <div class="jk-row" style="margin-top:12px;align-items:flex-start"><span class="jk-lab" style="padding-top:5px">营业日</span><div id="hoursDays" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+      <div class="jk-row" style="margin-top:12px;align-items:flex-start"><span class="jk-lab" style="padding-top:5px">营业时段</span><div style="flex:1"><div id="hoursWins"></div><div class="jk-btns" style="margin-top:8px"><button class="btn" type="button" id="hoursAdd">+ 增加时段</button></div></div></div>
+      <div class="jk-btns" style="margin-top:14px"><button class="btn primary" id="hoursSave" type="button">💾 保存营业时间</button><button class="btn" id="hoursReload" type="button">↻ 刷新状态</button><span class="msg-ok" id="hoursMsg"></span></div>
+      <div class="hr-status" id="hoursStatus">正在读取营业状态…</div>
+    </div>
+  </div>
+
+  <!-- 数据同步：离线版全量导出 / 导入 / 一键发布 -->
+  <div class="panel panel-single" id="panelSync" hidden>
+    <div class="pub-hero">
+      <div class="pub-title">💾 数据同步 · 离线版全量备份与同步</div>
+      <p>离线版的数据保存在<b>每台设备自己的浏览器</b>里。在这台电脑上保存的书籍简介，点 <b>☁️ 发布同步</b> 推送到云端同步包后，<b>任何设备</b>再打开食堂就会自动拿到最新内容（订单、投票、讨论会保留，书籍与设置自动更新）。<b>⬇️ 导出全部数据</b> 可下载一份 JSON 备份；换新设备想搬旧数据，用 <b>⬆️ 导入数据</b> 选 JSON 文件即可整份恢复。</p>
+    </div>
+    <div style="padding:0 18px 6px">
+      <div style="font-weight:600;color:var(--brass);margin:2px 0 8px">☁️ 一键发布到云端（所有设备自动同步）</div>
+      <p style="font-size:13px;line-height:1.7;margin:0 0 10px">首次使用：到 GitHub → Settings → Developer settings → Personal access tokens（Fine-grained）新建一个只针对本仓库、权限勾选 <b>Contents: Read and write</b> 的令牌，粘贴到下面。令牌只保存在<b>这台设备的浏览器里</b>，不会出现在网页代码中。</p>
+      <div class="jk-btns" style="flex-wrap:wrap">
+        <input id="syncToken" type="password" placeholder="粘贴 GitHub 令牌（只需填一次）" autocomplete="off" spellcheck="false" style="max-width:340px;flex:1 1 260px">
+        <button class="btn primary" id="syncPublish" type="button">☁️ 发布同步</button>
+        <span class="msg-ok" id="syncPubMsg"></span>
+      </div>
+    </div>
+    <div class="jk-btns" style="padding:0 18px 18px">
+      <button class="btn primary" id="syncExport" type="button">⬇️ 导出全部数据</button>
+      <button class="btn" id="syncImportBtn" type="button">⬆️ 导入数据（整份替换）</button>
+      <input type="file" id="syncImportFile" accept=".json,application/json" hidden>
+      <span class="msg-ok" id="syncMsg"></span>
+    </div>
+  </div>
+
   <p class="note">
     这个页面口令只在前台挡一下，真正的数据本身是公开的投票与推荐数据，别把私人信息写进留言。
     口令在 admin.html 里改：<code style="font-family:var(--mono)">ADMIN_PASS</code>。
@@ -686,6 +751,10 @@ textarea.search{resize:vertical;line-height:1.6}
 
   /* ====== 改这里 ====== */
   var ADMIN_PASS = "nanafish";
+  /* 与前台公告保持一致：写死在代码里，后台打开即显示这段文字 */
+  var SODA_FIXED_NOTICE = "欢迎光临 SodaFish 小食堂 ♡\n不定期上架鱼饭套餐和饭后甜点～";
+  /* 开业密码默认值：云端没有 open_pass 记录时前台用这个口令 */
+  var SODA_OPEN_PASS_DEFAULT = "鱼鱼咕嘟12";
 
   var PUBLIC_CONFIG = {
     endpoint: "https://wbapp-gs3eugedcgdizs2ix64qgs.app.workbuddy.host",
@@ -716,7 +785,7 @@ textarea.search{resize:vertical;line-height:1.6}
   };
   var unwrap = function (r) { if (r && r.error) throw r.error; return r ? r.data : null; };
 
-  var state = { ballots: [], books: {}, bookRows: [], tally: {}, overview: {}, notes: [], comments: [], shop: [], bookLinks: {}, qr: "", avatar: "", notice: "", tab: "orders", filter: "all", q: "", ready: false, editing: null, stageSel: "cooking" };
+  var state = { ballots: [], books: {}, bookRows: [], tally: {}, overview: {}, notes: [], comments: [], shop: [], bookLinks: {}, qr: "", avatar: "", notice: "", openPass: "鱼鱼咕嘟12", tab: "orders", filter: "all", q: "", ready: false, editing: null, stageSel: "cooking", _localDirty: false, _pushedSig: "" };
 
   /* ---------- 口令 ---------- */
   function unlock() {
@@ -736,6 +805,59 @@ textarea.search{resize:vertical;line-height:1.6}
     }
   });
   $("pass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("gateBtn").click(); });
+
+  /* ---------- 跨设备共享账本 ----------
+     每台设备下单后由前台自动上报到自有服务端；后台每次刷新把这份公共账本
+     并进本地订单列表，发放/驳回后再整份回写，所有设备看到的就是同一份账本。
+     原有本地订单流程完全不动，这里只做叠加同步。 */
+  function shopSig(list) {
+    try {
+      return JSON.stringify((list || []).map(function (o) {
+        return [o.order_no, o.status, o.delivery, o.created_at];
+      }));
+    } catch (e) { return ""; }
+  }
+  async function mergeSharedOrders() {
+    try {
+      var resp = await fetch("/api/orders?pass=" + encodeURIComponent(ADMIN_PASS), { cache: "no-store" });
+      var d = await resp.json();
+      if (!d || !d.ok || !Array.isArray(d.orders)) return;
+      var local = state.shop || [];
+      var map = {};
+      local.forEach(function (o) { if (o && o.order_no) map[o.order_no] = o; });
+      d.orders.forEach(function (o) {
+        if (!o || !o.order_no) return;
+        var cur = map[o.order_no];
+        if (!cur) { local.push(o); map[o.order_no] = o; return; }
+        /* 店主刚在本机点过核对/发放时，以本机结果为准；其余情况服务端是权威账本 */
+        if (state._localDirty) return;
+        if (cur.status !== o.status || JSON.stringify(cur.delivery) !== JSON.stringify(o.delivery)) {
+          cur.status = o.status;
+          cur.delivery = o.delivery;
+        }
+      });
+      local.sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); });
+      state.shop = local;
+      /* 关键：把合并后的账本写进本机 DB，否则共享订单在后台看得见却点不了核对/发放 */
+      try {
+        await cloud.database.rpc("soda_admin_sync_orders_in", { p_pass: ADMIN_PASS, p_orders: state.shop });
+      } catch (e) {}
+    } catch (e) {}
+  }
+  async function pushSharedOrders(force) {
+    try {
+      var sig = shopSig(state.shop);
+      if (!force && sig === state._pushedSig) return;
+      var resp = await fetch("/api/orders/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ pass: ADMIN_PASS, orders: state.shop || [] })
+      });
+      var d = await resp.json();
+      if (d && d.ok) state._pushedSig = sig;
+    } catch (e) {}
+  }
 
   /* ---------- 数据 ---------- */
   async function load() {
@@ -769,6 +891,9 @@ textarea.search{resize:vertical;line-height:1.6}
       state.qr = settings.wechat_qr || "";
       state.avatar = settings.admin_avatar || "";
       state.notice = settings.shop_notice || "";
+      /* 开业密码回填：没有 open_pass 记录时用默认口令；用户正在输入时不打断 */
+      state.openPass = Object.prototype.hasOwnProperty.call(settings, "open_pass") ? (settings.open_pass || "") : SODA_OPEN_PASS_DEFAULT;
+      if (document.activeElement !== $("openPassEdit")) $("openPassEdit").value = state.openPass;
       /* 点播机设置回填：bgm_on / bgm_vol / bgm_url（有未保存的手动改动时跳过，避免 8 秒轮询把开关弹回去） */
       if (!bgmState.dirty) {
         bgmState.on = settings.bgm_on === "1";
@@ -779,6 +904,9 @@ textarea.search{resize:vertical;line-height:1.6}
       var bl = unwrap(res[8]) || [];
       state.bookLinks = {};
       bl.forEach(function (r) { state.bookLinks[r.book_code] = { url: r.url || "", pwd: r.pwd || "" }; });
+      await mergeSharedOrders();
+      await pushSharedOrders(!!state._localDirty);
+      state._localDirty = false;
       $("errBox").hidden = true;
       $("liveTxt").textContent = "实时 · " + new Date().toLocaleTimeString("zh-CN", { hour12: false });
       render();
@@ -788,7 +916,7 @@ textarea.search{resize:vertical;line-height:1.6}
     } catch (err) {
       $("liveTxt").textContent = "离线";
       $("errBox").hidden = false;
-      $("errBox").textContent = "读取失败：" + ((err && err.message) || "网络异常") + "。稍后会自动重试。";
+      $("errBox").textContent = "读取失败：" + ((err && (err.message || err)) || "网络异常") + "。稍后会自动重试。";
     }
   }
 
@@ -917,8 +1045,8 @@ textarea.search{resize:vertical;line-height:1.6}
       $("avatarImg").src = state.avatar; $("avatarImg").hidden = false; $("avatarFb").hidden = true;
       $("avatarImg").onerror = function () { $("avatarImg").hidden = true; $("avatarFb").hidden = false; };
     }
-    /* 店内公告：只在输入框还空着时回填，避免覆盖正在编辑的内容 */
-    if (!$("noticeText").value && state.notice) $("noticeText").value = state.notice;
+    /* 店内公告：回填写死的固定公告，避免后台显示与前台不一致的旧内容 */
+    if (!$("noticeText").value) $("noticeText").value = SODA_FIXED_NOTICE;
 
     var q = state.q.toLowerCase();
     var list = state.shop.filter(function (s) {
@@ -964,10 +1092,11 @@ textarea.search{resize:vertical;line-height:1.6}
     try {
       var r = unwrap(await cloud.database.rpc("soda_admin_review", { p_pass: ADMIN_PASS, p_order_no: orderNo, p_action: act, p_url: url || null, p_code: code || null }));
       if (r && r.error) { $("errBox").hidden = false; $("errBox").textContent = r.error; return; }
+      state._localDirty = true;
       await load();
     } catch (err) {
       $("errBox").hidden = false;
-      $("errBox").textContent = "操作失败：" + ((err && err.message) || "网络异常");
+      $("errBox").textContent = "操作失败：" + ((err && (err.message || err)) || "网络异常");
     }
   }
 
@@ -1201,7 +1330,7 @@ textarea.search{resize:vertical;line-height:1.6}
       var r = unwrap(await cloud.database.rpc("soda_admin_book_save", payload));
       if (r && r.error) { alert(r.error); return; }
       await load();
-    } catch (err) { alert("保存失败：" + ((err && err.message) || "网络异常")); }
+    } catch (err) { alert("保存失败：" + ((err && (err.message || err)) || "网络异常")); }
     finally { btn.disabled = false; }
   });
 
@@ -1423,11 +1552,12 @@ textarea.search{resize:vertical;line-height:1.6}
         })) || {};
         if (lr && lr.error) msg += " · ⚠️ 网盘链接没存上：" + lr.error;
         else msg += " · 🔗 链接已配置" + (lr.released ? "，已自动发放 " + lr.released + " 单" : "") + (lr.waiting ? "，还有 " + lr.waiting + " 单缺其它书的链接" : "") + "，以后新订单自动发";
+        state._localDirty = true;
       }
       $("beMsg").textContent = msg + "。菜单页 6 秒内自动刷新。";
       await load();
     } catch (err) {
-      $("beMsg").textContent = "保存失败：" + ((err && err.message) || "网络异常");
+      $("beMsg").textContent = "保存失败：" + ((err && (err.message || err)) || "网络异常");
     } finally {
       $("beSave").disabled = false;
     }
@@ -1447,7 +1577,7 @@ textarea.search{resize:vertical;line-height:1.6}
         var rs = unwrap(await cloud.database.rpc("soda_admin_book_save", rowPayload(row, { p_stage: next })));
         if (rs && rs.error) { alert(rs.error); return; }
         await load();
-      } catch (err) { alert("切换失败：" + ((err && err.message) || "网络异常")); }
+      } catch (err) { alert("切换失败：" + ((err && (err.message || err)) || "网络异常")); }
       finally { btn.disabled = false; }
       return;
     }
@@ -1473,7 +1603,7 @@ textarea.search{resize:vertical;line-height:1.6}
         var r = unwrap(await cloud.database.rpc("soda_admin_book_save", rowPayload(row, patch)));
         if (r && r.error) { alert(r.error); return; }
         await load();
-      } catch (err) { alert("操作失败：" + ((err && err.message) || "网络异常")); }
+      } catch (err) { alert("操作失败：" + ((err && (err.message || err)) || "网络异常")); }
       finally { btn.disabled = false; }
       return;
     }
@@ -1483,12 +1613,12 @@ textarea.search{resize:vertical;line-height:1.6}
       if (d && d.error) { alert(d.error); return; }
       if (state.editing === code) fillEditor(null);
       await load();
-    } catch (err) { alert("删除失败：" + ((err && err.message) || "网络异常")); }
+    } catch (err) { alert("删除失败：" + ((err && (err.message || err)) || "网络异常")); }
   });
 
   /* ---------- 标签页 ---------- */
-  var PANELS = { orders: ["panelOrders", "cardsOrders"], shop: ["panelShop", "cardsShop"], menu: ["panelMenu", "cardsMenu"], notes: ["panelNotes", "cardsNotes"], comments: ["panelComments", "cardsComments"], publish: ["panelPublish", "panelPublish"], music: ["panelMusic", "panelMusic"] };
-  var PH = { orders: "搜书名 / 署名 / 留言", shop: "搜单号 / 署名 / 留言 / 书名", menu: "搜编号 / 书名 / 备注", notes: "搜书名 / 作者 / 平台 / 简介", comments: "搜昵称 / 内容 / 书名", publish: "搜编号 / 书名 / 备注", music: "" };
+  var PANELS = { orders: ["panelOrders", "cardsOrders"], shop: ["panelShop", "cardsShop"], menu: ["panelMenu", "cardsMenu"], notes: ["panelNotes", "cardsNotes"], comments: ["panelComments", "cardsComments"], publish: ["panelPublish", "panelPublish"], music: ["panelMusic", "panelMusic"], openpass: ["panelOpenPass", "panelOpenPass"], hours: ["panelHours", "panelHours"], sync: ["panelSync", "panelSync"] };
+  var PH = { orders: "搜书名 / 署名 / 留言", shop: "搜单号 / 署名 / 留言 / 书名", menu: "搜编号 / 书名 / 备注", notes: "搜书名 / 作者 / 平台 / 简介", comments: "搜昵称 / 内容 / 书名", publish: "搜编号 / 书名 / 备注", music: "", openpass: "", hours: "", sync: "" };
   function switchTab(tab) {
     state.tab = tab;
     document.querySelectorAll(".tab").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
@@ -1551,6 +1681,92 @@ textarea.search{resize:vertical;line-height:1.6}
     }
   });
 
+  /* ---------- 数据同步：全量导出 / 导入 ---------- */
+  function syncMsg(t) { $("syncMsg").textContent = t; setTimeout(function () { if ($("syncMsg").textContent === t) $("syncMsg").textContent = ""; }, 6000); }
+  $("syncExport").addEventListener("click", function () {
+    try {
+      var raw = localStorage.getItem("sodaOfflineDB_v1");
+      if (!raw) { syncMsg("还没有任何数据可导出"); return; }
+      var blob = new Blob([raw], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sodafish-offline-data-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+      syncMsg("✅ 已导出，文件在浏览器下载目录");
+    } catch (e) { syncMsg("导出失败：" + e.message); }
+  });
+  $("syncImportBtn").addEventListener("click", function () { $("syncImportFile").click(); });
+  $("syncImportFile").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(String(r.result));
+        if (!d || typeof d !== "object" || !Array.isArray(d.books)) throw new Error("文件格式不对（缺 books 表）");
+        if (!confirm("确定用这份文件整份替换本地全部数据吗？当前设备上的数据会被覆盖。")) return;
+        localStorage.setItem("sodaOfflineDB_v1", JSON.stringify(d));
+        alert("导入成功，页面即将刷新");
+        location.reload();
+      } catch (e) { syncMsg("导入失败：" + e.message); }
+    };
+    r.readAsText(f);
+    this.value = "";
+  });
+
+  /* ---------- 一键发布同步：推送到 GitHub soda-sync.json ---------- */
+  var SYNC_REPO = "winningjs1-debug/sodafish-canteen";
+  try { $("syncToken").value = localStorage.getItem("sodaSyncToken") || ""; } catch (e) {}
+  function syncPubMsg(t) { $("syncPubMsg").textContent = t; setTimeout(function () { if ($("syncPubMsg").textContent === t) $("syncPubMsg").textContent = ""; }, 10000); }
+  $("syncPublish").addEventListener("click", function () {
+    var tk = ($("syncToken").value || "").trim();
+    if (!tk) { syncPubMsg("请先粘贴 GitHub 令牌（见上方首次使用说明）"); return; }
+    try { localStorage.setItem("sodaSyncToken", tk); } catch (e) {}
+    var raw = null;
+    try { raw = localStorage.getItem("sodaOfflineDB_v1"); } catch (e) {}
+    if (!raw) { syncPubMsg("还没有任何数据可发布"); return; }
+    var d;
+    try { d = JSON.parse(raw); } catch (e) { syncPubMsg("本地数据无法解析，请先用导出功能备份排查"); return; }
+    var pub = {
+      version: "v-" + new Date().toISOString().replace(/[-:TZ]/g, "").slice(0, 14),
+      published_at: new Date().toISOString(),
+      books: Array.isArray(d.books) ? d.books : [],
+      settings: (d.settings && typeof d.settings === "object") ? d.settings : {},
+      bookLinks: (d.bookLinks && typeof d.bookLinks === "object") ? d.bookLinks : {}
+    };
+    var H = { "Authorization": "Bearer " + tk, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+    var body = null;
+    try {
+      body = {
+        message: "soda-sync 发布 " + pub.published_at,
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(pub)))),
+        branch: "main"
+      };
+    } catch (e) { syncPubMsg("数据打包失败：" + e.message); return; }
+    $("syncPubMsg").textContent = "⏳ 正在发布，书籍越多耗时越长，请稍候…";
+    fetch("https://api.github.com/repos/" + SYNC_REPO + "/contents/soda-sync.json?ref=main", { headers: H })
+      .then(function (res) {
+        if (!res.ok && res.status !== 404) throw new Error("查询同步包失败 HTTP " + res.status);
+        return res.ok ? res.json() : null;
+      })
+      .then(function (j) {
+        if (j && j.sha) body.sha = j.sha;
+        return fetch("https://api.github.com/repos/" + SYNC_REPO + "/contents/soda-sync.json", { method: "PUT", headers: H, body: JSON.stringify(body) });
+      })
+      .then(function (res) {
+        if (res.ok) { syncPubMsg("✅ 发布成功！其他设备打开食堂即自动同步最新书籍与设置（页面打开越慢的设备首次同步越完整）"); return null; }
+        return res.json().then(function (e2) {
+          throw new Error((e2 && e2.message) ? e2.message : "HTTP " + res.status);
+        });
+      })
+      .catch(function (e) {
+        var tip = String(e.message || e);
+        if (/Failed to fetch|NetworkError|fetch/i.test(tip)) tip = "网络无法访问 GitHub API（检查代理/网络后重试）";
+        syncPubMsg("发布失败：" + tip);
+      });
+  });
+
   $("q").addEventListener("input", function () { state.q = this.value.trim(); render(); });
   $("fAll").addEventListener("click", function () {
     state.filter = "all"; $("fAll").classList.add("on"); $("fToday").classList.remove("on"); render();
@@ -1592,9 +1808,10 @@ textarea.search{resize:vertical;line-height:1.6}
       if (s && s.error) { $("batchMsg").textContent = s.error; return; }
       $("batchMsg").textContent = "《" + titleOf(code) + "》链接已记住，已自动发放 " + (s.released || 0) + " 单" +
         (s.waiting ? "；还有 " + s.waiting + " 单含多本书，等其余书的链接补齐后会自动一起发。" : "。以后这本书的新订单下单即自动发放。");
+      state._localDirty = true;
       await load();
     } catch (err) {
-      $("batchMsg").textContent = "操作失败：" + ((err && err.message) || "网络异常");
+      $("batchMsg").textContent = "操作失败：" + ((err && (err.message || err)) || "网络异常");
     } finally { btn.disabled = false; }
   });
 
@@ -1604,9 +1821,10 @@ textarea.search{resize:vertical;line-height:1.6}
     try {
       var r = unwrap(await cloud.database.rpc("soda_admin_release_batch", { p_pass: ADMIN_PASS, p_book_code: null })) || {};
       $("batchMsg").textContent = "已补发 " + (r.released || 0) + " 单" + (r.waiting ? "，还有 " + r.waiting + " 单缺链接暂时发不了。" : "。");
+      state._localDirty = true;
       await load();
     } catch (err) {
-      $("batchMsg").textContent = "发放失败：" + ((err && err.message) || "网络异常");
+      $("batchMsg").textContent = "发放失败：" + ((err && (err.message || err)) || "网络异常");
     } finally { btn.disabled = false; }
   });
 
@@ -1639,9 +1857,132 @@ textarea.search{resize:vertical;line-height:1.6}
       $("qrMsg").textContent = "已保存，菜单页小票里会显示这张赞赏码。";
       state.qr = v;
     } catch (err) {
-      $("qrMsg").textContent = "保存失败：" + ((err && err.message) || "网络异常");
+      $("qrMsg").textContent = "保存失败：" + ((err && (err.message || err)) || "网络异常");
     }
   });
+
+  /* ---------- 开业密码：读者进店口令，随时可改 ----------
+     权威值存服务端 openpass_state.json（明文不下发浏览器，读者输口令由服务端核对）；
+     同时写一份进本地 settings 供后台回填展示。 */
+  $("openPassSave").addEventListener("click", async function () {
+    var v = $("openPassEdit").value.trim();
+    var btn = this;
+    btn.disabled = true;
+    $("openPassMsg").textContent = "正在保存…";
+    var serverErr = "";
+    try {
+      var resp = await fetch("/api/openpass/set", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pass: ADMIN_PASS, open_pass: v })
+      });
+      var d = null;
+      try { d = await resp.json(); } catch (e) {}
+      if (!resp.ok || !d || !d.ok) throw new Error((d && d.error) || "服务端保存失败");
+    } catch (err) {
+      serverErr = (err && (err.message || err)) || "网络异常";
+    }
+    try {
+      var r = unwrap(await cloud.database.rpc("soda_admin_set_setting", { p_pass: ADMIN_PASS, p_key: "open_pass", p_value: v }));
+      if (r && r.error) throw new Error(r.error);
+      state.openPass = v;
+    } catch (err) {
+      if (serverErr) { $("openPassMsg").textContent = "保存失败：" + serverErr; btn.disabled = false; return; }
+    }
+    btn.disabled = false;
+    if (serverErr) $("openPassMsg").textContent = "⚠️ 仅存到本机（服务端未连通）：" + serverErr;
+    else $("openPassMsg").textContent = v ? "✅ 已保存，所有设备刷新后须输入新口令。" : "✅ 已清空，进店密码已取消。";
+  });
+
+  /* ---------- 营业时间：每天/每周循环固定时段，服务端按北京时间精确打烊 ---------- */
+  var WD = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+  var hoursState = { enabled: true, days: [0, 1, 2, 3, 4, 5, 6], windows: [{ start: "09:00", end: "22:00" }], status: null };
+  function hoursMsg(t, bad) { var m = $("hoursMsg"); m.textContent = t || ""; m.style.color = bad ? "var(--maroon-hi)" : ""; }
+  function renderHoursDays() {
+    var box = $("hoursDays"); if (!box) return;
+    box.innerHTML = WD.map(function (w, i) {
+      return '<span class="hr-day' + (hoursState.days.indexOf(i) >= 0 ? ' on' : '') + '" data-day="' + i + '">' + w + '</span>';
+    }).join("");
+  }
+  function renderHoursWins() {
+    var box = $("hoursWins"); if (!box) return;
+    box.innerHTML = hoursState.windows.map(function (w, i) {
+      return '<div class="hr-win"><input type="time" data-i="' + i + '" data-k="start" value="' + esc(w.start) + '"><span style="color:var(--muted-2)">至</span>' +
+        '<input type="time" data-i="' + i + '" data-k="end" value="' + esc(w.end) + '"><button class="hr-del" type="button" data-del="' + i + '">删</button></div>';
+    }).join("");
+  }
+  function renderHoursStatus() {
+    var el = $("hoursStatus"); if (!el) return;
+    var s = hoursState.status;
+    if (!s) { el.textContent = "营业状态读取中…"; return; }
+    var days = (s.days || []).map(function (d) { return WD[d] || ""; }).filter(Boolean).join("、");
+    var wins = (s.windows || []).map(function (w) { return w.start + "–" + w.end; }).join(" / ");
+    var flag = !s.enabled ? '<span class="open">全天开放（未启用打烊）</span>' :
+      (s.open ? '<span class="open">营业中</span>' : '<span class="closed">已打烊</span>');
+    el.innerHTML = "北京时间 " + esc(s.now_cn || "") + " · " + flag + "<br>设置：" + (s.enabled ? esc(days) + " " + esc(wins) : "不限时段") +
+      (s.next_open ? " · 下次开门 " + esc(s.next_open) : "") + (s.next_close ? " · 今日打烊 " + esc(s.next_close) : "");
+  }
+  function renderHours() {
+    $("hoursSw").classList.toggle("on", !!hoursState.enabled);
+    renderHoursDays(); renderHoursWins(); renderHoursStatus();
+  }
+  async function loadHours(quiet) {
+    try {
+      var r = await fetch("/api/hours", { cache: "no-store" });
+      var d = await r.json();
+      if (!d || !d.ok) throw new Error((d && d.error) || "读取失败");
+      if (d.config) {
+        hoursState.enabled = !!d.config.enabled;
+        if (Array.isArray(d.config.days)) hoursState.days = d.config.days.slice();
+        if (Array.isArray(d.config.windows) && d.config.windows.length) hoursState.windows = d.config.windows.map(function (w) { return { start: w.start, end: w.end }; });
+      }
+      hoursState.status = d.hours;
+      renderHours();
+      if (!quiet) hoursMsg("已读取服务端营业时间", false);
+    } catch (err) {
+      hoursState.status = { enabled: false }; renderHoursStatus();
+      if (!quiet) hoursMsg("读取失败：" + ((err && err.message) || "网络异常"), true);
+    }
+  }
+  $("hoursSw").addEventListener("click", function () { hoursState.enabled = !hoursState.enabled; renderHours(); });
+  $("hoursDays").addEventListener("click", function (e) {
+    var b = e.target.closest(".hr-day"); if (!b) return;
+    var d = parseInt(b.getAttribute("data-day"), 10);
+    var i = hoursState.days.indexOf(d);
+    if (i >= 0) hoursState.days.splice(i, 1); else hoursState.days.push(d);
+    hoursState.days.sort(); renderHoursDays();
+  });
+  $("hoursWins").addEventListener("input", function (e) {
+    var t = e.target; if (!t || !t.dataset || t.dataset.i == null) return;
+    hoursState.windows[parseInt(t.dataset.i, 10)][t.dataset.k] = t.value;
+  });
+  $("hoursWins").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-del]"); if (!b) return;
+    if (hoursState.windows.length <= 1) { hoursMsg("至少保留一个时段", true); return; }
+    hoursState.windows.splice(parseInt(b.getAttribute("data-del"), 10), 1);
+    renderHoursWins();
+  });
+  $("hoursAdd").addEventListener("click", function () {
+    if (hoursState.windows.length >= 8) { hoursMsg("最多 8 个时段", true); return; }
+    hoursState.windows.push({ start: "18:00", end: "22:00" }); renderHoursWins();
+  });
+  $("hoursReload").addEventListener("click", function () { loadHours(false); });
+  $("hoursSave").addEventListener("click", async function () {
+    var btn = this; btn.disabled = true; hoursMsg("正在保存…", false);
+    try {
+      var r = await fetch("/api/hours/set", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pass: ADMIN_PASS, enabled: hoursState.enabled, days: hoursState.days, windows: hoursState.windows })
+      });
+      var d = null; try { d = await r.json(); } catch (e) {}
+      if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || "服务端保存失败");
+      hoursState.status = d.hours; renderHoursStatus();
+      hoursMsg("✅ 已保存，所有设备按新时段自动打烊", false);
+    } catch (err) {
+      hoursMsg("保存失败：" + ((err && (err.message || err)) || "网络异常"), true);
+    } finally { btn.disabled = false; }
+  });
+  loadHours(true);
+  setInterval(function () { loadHours(true); }, 20000);
 
   /* ---------- 点播机：全自动版 —— 填直链自动识别音频并开启播放，控件改动即时保存 ---------- */
   var bgmState = { on: false, vol: 28, url: "", dirty: false };
@@ -1678,7 +2019,7 @@ textarea.search{resize:vertical;line-height:1.6}
       bgmState.dirty = false;
       return true;
     }).catch(function (err) {
-      bgmMsg("保存失败：" + ((err && err.message) || "网络异常"), true);
+      bgmMsg("保存失败：" + ((err && (err.message || err)) || "网络异常"), true);
       return false;
     });
     return bgmQueue;
@@ -1726,7 +2067,7 @@ textarea.search{resize:vertical;line-height:1.6}
       bgmMsg("✓ 识别成功（" + fmtDur(dur) + "）· 音乐已自动开启，读者进店即循环播放");
     } catch (err) {
       await bgmSaveQuiet(url);
-      bgmMsg("⚠ 识别未通过（" + ((err && err.message) || "直链无效") + "），已按原样保存；若食堂仍无声请换一个直链", true);
+      bgmMsg("⚠ 识别未通过（" + ((err && (err.message || err)) || "直链无效") + "），已按原样保存；若食堂仍无声请换一个直链", true);
     }
     bgmState._detecting = false;
   }
@@ -1794,7 +2135,7 @@ textarea.search{resize:vertical;line-height:1.6}
       $("avatarImg").src = v; $("avatarImg").hidden = false; $("avatarFb").hidden = true;
       $("avatarImg").onerror = function () { $("avatarImg").hidden = true; $("avatarFb").hidden = false; };
     } catch (err) {
-      $("avatarMsg").textContent = "保存失败：" + ((err && err.message) || "网络异常");
+      $("avatarMsg").textContent = "保存失败：" + ((err && (err.message || err)) || "网络异常");
     }
   });
 
@@ -1809,7 +2150,7 @@ textarea.search{resize:vertical;line-height:1.6}
       state.notice = v;
       $("noticeMsg").textContent = "已保存，主页公告板马上更新 ♡";
     } catch (err) {
-      $("noticeMsg").textContent = "保存失败：" + ((err && err.message) || "网络异常");
+      $("noticeMsg").textContent = "保存失败：" + ((err && (err.message || err)) || "网络异常");
     }
   });
 
