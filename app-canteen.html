@@ -397,6 +397,17 @@
         .ok-btn-row { display: flex; gap: 0.6rem; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 0.8rem; }
         .ok-btn-row button { margin: 0; white-space: nowrap; }
         .ok-tip-btn { background: rgba(202, 212, 224, 0.55); }
+        /* 下单成功弹窗：①②③ 用途引导 + 同步状态 */
+        .ok-guide { text-align: left; margin: 0.2rem 0 0.9rem; }
+        .ok-guide-step { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.45rem 0; border-bottom: 1px dashed var(--card-line); }
+        .ok-guide-step:last-child { border-bottom: none; }
+        .ok-guide-step i { width: 20px; height: 20px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-family: 'Space Mono', monospace; font-size: 0.75rem; color: #fff; background: var(--primary); }
+        .ok-guide-step:nth-child(2) i { background: #7a99b8; }
+        .ok-guide-step:nth-child(3) i { background: #8fae95; }
+        .ok-guide-step b { font-size: 0.9rem; font-weight: 600; }
+        .ok-guide-step span { font-size: 0.8rem; color: var(--ink-sub); line-height: 1.6; }
+        .ok-sync { font-size: 0.8rem; color: #3f8a5e; background: rgba(171,202,178,0.22); border-radius: 16px; padding: 0.3rem 0.8rem; margin-bottom: 0.4rem; }
+        .ok-sync.pending { color: var(--ink-sub); background: rgba(168,177,190,0.15); }
         body.dark-mode .ok-tip-btn { background: rgba(220,193,151,0.22); }
 
         /* ===== 多端自适应：按钮不压缩变形 ===== */
@@ -1217,12 +1228,14 @@
             <div class="stamp">已下单</div>
             <h3>单子送到后厨啦！</h3>
             <p class="slip-no" id="okNo">SF-0000 · 1 道</p>
-            <p>🎫 取餐码：<b id="okPickup" style="display:inline-block;font-family:'Space Mono',monospace;font-size:1.7rem;letter-spacing:10px;color:#d15b5b;">····</b><br>
-            <span style="font-size:0.85rem;">（页面顶部「🎫 取餐码查询」输码即可查进度）</span></p>
-            <p>查询凭证：<b class="slip-no" id="okToken" style="display:inline;">--------</b><br>
-            <span style="font-size:0.85rem;">店主核对后，凭「单号 + 凭证」到「🧾 我的订单」领取网盘链接。打赏完全随心，不赏也欢迎常来 ♡</span></p>
+            <div class="ok-guide">
+              <div class="ok-guide-step"><i>1</i><div><b>查进度</b><br><span>页面顶部「🎫 取餐码查询」输入取餐码 <b class="mono" id="okPickup" style="font-family:'Space Mono',monospace;color:#d15b5b;font-size:1.1rem;letter-spacing:2px;">····</b></span></div></div>
+              <div class="ok-guide-step"><i>2</i><div><b>领网盘链接</b><br><span>「🧾 我的订单」填单号 <b class="mono" id="okNo2" style="font-family:'Space Mono',monospace;">SF-0000</b> + 凭证 <b class="mono" id="okToken" style="font-family:'Space Mono',monospace;">--------</b></span></div></div>
+              <div class="ok-guide-step"><i>3</i><div><b>赞赏备注</b><br><span>扫码打赏时备注写单号 <b class="mono" id="okNo3" style="font-family:'Space Mono',monospace;">SF-0000</b>，不赏也没关系 ♡</span></div></div>
+            </div>
+            <div class="ok-sync" id="okSync">✅ 已同步到店主后台，可随时查进度</div>
             <div class="ok-btn-row">
-                <button type="button" id="okCopy">复制单号和凭证</button>
+                <button type="button" id="okCopy">复制全部信息</button>
                 <button type="button" id="okViewOrders" class="ok-tip-btn">🧾 查看我的订单</button>
             </div>
             <div class="ok-btn-row">
@@ -1411,6 +1424,7 @@
       var otpCooldown = 0;
       var otpCoolTimer = null;
       var otpFormOn = false;     /* 参考站 FORM_ON：餐盘里有书才打开发码表单 */
+      var otpEnabled = true;     /* 邮箱验证独立开关：由服务端 /api/otp/config 决定，与书目无关 */
       function stopOtpCool() {
         if (otpCoolTimer) { clearInterval(otpCoolTimer); otpCoolTimer = null; }
         otpCooldown = 0;
@@ -1433,12 +1447,32 @@
       function syncOtpGate() {
         otpFormOn = state.cart.length > 0;
         var b = $("sendOtpBtn"), qq = $("claimQq"), code = $("claimOtp");
+        if (!otpEnabled) {
+          if (qq) qq.disabled = true;
+          if (code) code.disabled = true;
+          if (b) { b.disabled = true; b.textContent = "邮箱验证已关闭"; }
+          gateMsg("店主已关闭邮箱验证，选好书直接下单即可 ♡", true);
+          return;
+        }
         if (qq) qq.disabled = !otpFormOn;
         if (code) code.disabled = !otpFormOn;
         if (!b) return;
         if (!otpFormOn) { b.disabled = true; b.textContent = "请先加入餐盘"; }
         else if (otpCooldown > 0) { b.disabled = true; }
         else { b.disabled = false; b.textContent = "📮 发送领取码到 QQ 邮箱"; }
+      }
+      /* 读取邮箱验证开关：不依赖任何书目上架状态 */
+      function loadOtpConfig() {
+        return fetch("/api/otp/config", { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && typeof d.enabled === "boolean" && d.enabled !== otpEnabled) {
+              otpEnabled = d.enabled;
+              if (!otpEnabled) otpGrant = null;
+            }
+            syncOtpGate();
+            if (typeof paintCart === "function") paintCart();
+          }).catch(function () {});
       }
       function gateMsg(t, ok, bad) {
         var el = $("qqGateMsg");
@@ -1836,8 +1870,8 @@
         $("tabBadge").style.display = n ? "flex" : "none";
         $("tabBadge").textContent = n;
         totalEl.textContent = state.cart.length + " 道 · 随心赞赏";
-        btn.disabled = !state.cart.length || state.sending || !state.online || !otpGrant;
-        btn.textContent = state.sending ? "正在送入后厨…" : (!state.online ? "等待连接云端…" : (otpGrant ? "确认下单 · 生成单号" : "先验证 QQ 邮箱领取码"));
+        btn.disabled = !state.cart.length || state.sending || !state.online || (otpEnabled && !otpGrant);
+        btn.textContent = state.sending ? "正在送入后厨…" : (!state.online ? "等待连接云端…" : (!otpEnabled ? "确认下单 · 生成单号" : (otpGrant ? "确认下单 · 生成单号" : "先验证 QQ 邮箱领取码")));
         syncOtpGate();
 
         if (!state.cart.length) {
@@ -2058,9 +2092,13 @@
       async function submitOrder() {
         if (!state.cart.length || state.sending) return;
         if (!state.online) { toast("还没连上云端，稍等一下再提交。"); return; }
-        /* 前置关卡：QQ 号 + 邮箱 6 位领取码验证通过才允许下单 */
-        var verified = await verifyOtp(false);
-        if (!verified) return;
+        /* 前置关卡：邮箱验证开启时才需要 QQ 号 + 6 位领取码；关闭则直接下单 */
+        if (otpEnabled) {
+          var verified = await verifyOtp(false);
+          if (!verified) return;
+        } else {
+          otpGrant = null;
+        }
         var last = Number(localStorage.getItem("sodaLastBallot") || 0);
         if (Date.now() - last < 8000) { toast("刚提交过一单，等几秒再来。"); return; }
 
@@ -2086,16 +2124,31 @@
             p_note: ($("msg").value || "").trim().slice(0, 80) || null
           }));
           if (!r || !r.order_no) throw (r && r.error) || new Error("下单失败");
+          /* 取餐码统一取单号后四位，保证唯一不串单（云端旧随机码不再展示） */
+          var derivedPickup = pickupFromOrderNo(r.order_no);
+          if (derivedPickup) r.pickup_code = derivedPickup;
           localStorage.setItem("sodaLastBallot", String(Date.now()));
           var myRec = { order_no: r.order_no, query_token: r.query_token, pickup_code: r.pickup_code || "", total_cents: r.total_cents, item_count: r.item_count, qq: otpGrant ? otpGrant.qq : "", created_at: new Date().toISOString() };
           saveMyOrder(myRec);
-          /* 跨设备共享账本：单子同步报给服务端，店主后台在任何设备/浏览器都能收集到并统一发放 */
+          /* 跨设备共享账本：单子同步报给服务端，失败入队补报，并在弹窗显示同步状态 */
+          var reportOk = null;
           reportSharedOrder({
             order_no: r.order_no, query_token: r.query_token, pickup_code: r.pickup_code || "",
             book_ids: picks.slice(), item_count: r.item_count, total_cents: r.total_cents,
             nickname: ($("nick").value || "").trim().slice(0, 16) || null,
             reader_note: ($("msg").value || "").trim().slice(0, 80) || null,
             qq: myRec.qq, created_at: myRec.created_at
+          }).then(function (ok) {
+            reportOk = ok;
+            var sync = $("okSync");
+            if (!sync) return;
+            if (ok) {
+              sync.textContent = "✅ 已同步到店主后台，可随时查进度";
+              sync.classList.remove("pending");
+            } else {
+              sync.textContent = "订单已安全保存 · 联网后自动补报到店主后台";
+              sync.classList.add("pending");
+            }
           });
           /* 领取码一次性使用：下单成功后清空验证状态，下一单要重新发码验证 */
           otpGrant = null;
@@ -2103,8 +2156,12 @@
           gateMsg("领取码已使用，下次下单请重新发送到 QQ 邮箱。");
           state.lastOrder = r;
           $("okNo").textContent = r.order_no + " · " + r.item_count + " 道";
+          $("okNo2").textContent = r.order_no;
+          $("okNo3").textContent = r.order_no;
           $("okPickup").textContent = r.pickup_code || "····";
           $("okToken").textContent = r.query_token;
+          var sync0 = $("okSync");
+          if (sync0) { sync0.textContent = "⏳ 正在同步到店主后台…"; sync0.classList.add("pending"); }
           $("msg").value = "";
           state.cart = [];
           state.sending = false;
@@ -2127,15 +2184,65 @@
       /* ---------- 跨设备共享账本（上报 + 任意设备查单） ----------
          原有浏览器本地订单流程完全不动；这里只额外跟自有服务端同步一份，
          让店主后台能收集所有设备的单子、读者换设备也能查到发放结果。 */
+      /* 取餐码 = 单号末尾 4 位数字：单号全局唯一，杜绝随机撞码串单。
+         兼容长格式 SF-261204-103000-482 与短格式 SF-0001，取末尾连续 4 位数字。 */
+      function pickupFromOrderNo(no) {
+        var digits = String(no || "").replace(/\D/g, "");
+        return digits.length >= 4 ? digits.slice(-4) : (digits || "").padStart(4, "0").slice(-4);
+      }
+      /* 待补报队列：上报失败的单子先存本机，联网后自动补报，避免店主后台漏单 */
+      var PENDING_KEY = "sodaPendingReport";
+      function pendingReports() {
+        try { var a = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); return Array.isArray(a) ? a : []; }
+        catch (e) { return []; }
+      }
+      function savePendingReports(arr) {
+        try { localStorage.setItem(PENDING_KEY, JSON.stringify((arr || []).slice(0, 50))); } catch (e) {}
+      }
+      function postSharedOrder(o) {
+        return fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify(o)
+        }).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(function (d) {
+          if (!d || !d.ok) throw new Error((d && d.error) || "上报失败");
+          return true;
+        });
+      }
+      /* 上报共享账本：成功返回 true；失败入队并提示，之后由 flushPendingReports 补报 */
       function reportSharedOrder(o) {
-        try {
-          fetch("/api/orders", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            cache: "no-store",
-            body: JSON.stringify(o)
-          }).catch(function () {});
-        } catch (e) {}
+        return postSharedOrder(o).then(function () {
+          var arr = pendingReports().filter(function (x) { return x && x.order_no !== o.order_no; });
+          savePendingReports(arr);
+          return true;
+        }).catch(function () {
+          var arr = pendingReports().filter(function (x) { return x && x.order_no !== o.order_no; });
+          arr.unshift(o);
+          savePendingReports(arr);
+          return false;
+        });
+      }
+      /* 补报：页面加载、心跳重连、回到前台时各触发一次；成功即从队列移除 */
+      var flushing = false;
+      function flushPendingReports() {
+        if (flushing) return;
+        var arr = pendingReports();
+        if (!arr.length) return;
+        flushing = true;
+        var i = 0;
+        function next() {
+          if (i >= arr.length) { flushing = false; return; }
+          var o = arr[i++];
+          postSharedOrder(o).then(function () {
+            var left = pendingReports().filter(function (x) { return x.order_no !== o.order_no; });
+            savePendingReports(left);
+          }).catch(function () {}).then(next);
+        }
+        next();
       }
       function rememberSharedOrder(o) {
         if (!o || !o.order_no) return;
@@ -2567,6 +2674,19 @@
         $("pkResult").innerHTML = '<div style="color:var(--ink-sub);font-style:italic;font-size:0.88rem;">正在翻找小票…</div>';
         try {
           var r = unwrap(await cloud.database.rpc("soda_pickup_lookup", { p_code: code }));
+          /* 取餐码已改为单号后四位：云端按旧随机码查不到时，改用服务端共享账本兜底 */
+          if (!r || !r.found) {
+            try {
+              var resp = await fetch("/api/orders/pickup?code=" + encodeURIComponent(code), { cache: "no-store" });
+              var d = await resp.json();
+              if (d && d.ok && d.pickup) {
+                d.pickup.books = (d.pickup.books || []).map(function (b) {
+                  return { code: b.code, title: (b.code && byCode[b.code] && byCode[b.code].title) || b.title || b.code };
+                });
+                r = d.pickup;
+              }
+            } catch (e2) {}
+          }
           paintPickup(r);
         } catch (err) {
           $("pkResult").innerHTML = '<div style="color:var(--ink-sub);font-style:italic;font-size:0.88rem;">查询失败：' + esc((err && err.message) || "网络异常") + '</div>';
@@ -2821,10 +2941,10 @@
         if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) backTop.classList.add("show");
         else backTop.classList.remove("show");
       });
-      document.addEventListener("visibilitychange", function () { if (!document.hidden) { refreshLive(); pollBooks(); } });
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) { refreshLive(); pollBooks(); flushPendingReports(); } });
 
       /* ---------- 首屏遮罩 ---------- */
-      var bootDone = false, appStarted = false, liveTimer = null;
+      var bootDone = false, appStarted = false, liveTimer = null, pendingTimer = null;
       var bootShownAt = Date.now(); /* 记录启动屏出现时间，保证动画至少完整播一轮再揭幕 */
 
       function hideBootNow() {
@@ -2880,7 +3000,10 @@
           await loadBooks();
           await refreshLive();
           loadSettings();
+          loadOtpConfig();
           paintMyOrders();
+          flushPendingReports();
+          if (!pendingTimer) pendingTimer = setInterval(flushPendingReports, 15000);
           if (!liveTimer) liveTimer = setInterval(refreshLive, 6000);
           if (!bookTimer) bookTimer = setInterval(pollBooks, 10000);
         } catch (err) {
