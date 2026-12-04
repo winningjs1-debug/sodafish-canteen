@@ -27,6 +27,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SodaFish 小食堂 · 复古车票风</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
+    <!-- 字体美化：本地字库优先（断网可用），Google Fonts 作为线上兜底，两边字体保持统一 -->
+    <link href="fonts.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Ma+Shan+Zheng&family=Klee+One:wght@400;600&family=Space+Mono&display=swap" rel="stylesheet">
@@ -855,6 +857,36 @@
         .launch-item .lc-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .launch-item .lc-t { font-family: var(--font-chinese-title); font-size: 1.05rem; line-height: 1.3; }
         .launch-item .lc-n { font-size: 0.82rem; color: var(--ink-sub); margin-top: 0.15rem; }
+
+        /* ===== 开业密码：进店口令门（沿用原便签车票风，不覆盖原装修） ===== */
+        .open-gate { position: fixed; inset: 0; z-index: 8000; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: rgba(244,246,249,0.82); backdrop-filter: blur(6px); }
+        body.dark-mode .open-gate { background: rgba(30,30,30,0.86); }
+        .open-gate[hidden] { display: none !important; }
+        .og-card { width: min(92vw, 420px); background: var(--card-bg); border: 1px dashed var(--wrapper-border); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); padding: 2rem 1.8rem 1.6rem; text-align: center; position: relative; background-image: repeating-linear-gradient(0deg, transparent, transparent 29px, var(--card-line) 29px, var(--card-line) 30px); }
+        .og-title { font-family: var(--font-chinese-title); font-size: 1.6rem; letter-spacing: 2px; color: var(--ink-main); margin-bottom: 0.35rem; }
+        .og-title[hidden] { display: none !important; }
+        /* 水彩手绘提示语图（开业/打烊自动切换），沿用参考图风格，手机自适应 */
+        .og-art { width: 100%; max-width: 330px; margin: -0.2rem auto 0.6rem; }
+        .og-art-img { display: block; width: 100%; height: auto; border-radius: 8px; }
+        .og-art-img[hidden] { display: none !important; }
+        /* 营业中：英文字体（Great Vibes）精致化 */
+        .og-title.og-open { font-family: var(--font-english); font-size: 2.15rem; line-height: 1.15; letter-spacing: 1px; font-weight: 400; color: #5c7a6b; text-shadow: 1px 1px 0 rgba(255,255,255,0.9), 2px 3px 9px rgba(92,122,107,0.28); }
+        /* 打烊中：英文字体（Great Vibes）精致化 */
+        .og-title.og-closed { font-family: var(--font-english); font-size: clamp(1.55rem, 6vw, 2.05rem); line-height: 1.18; letter-spacing: 1px; font-weight: 400; color: #7c8794; text-shadow: 1px 1px 0 rgba(255,255,255,0.9), 2px 3px 9px rgba(124,135,148,0.28); }
+        .og-sub { font-size: 0.85rem; color: var(--ink-sub); margin-bottom: 1.3rem; }
+        .og-pass-wrap { position: relative; width: 100%; }
+        .og-input { width: 100%; font-family: var(--font-body); font-size: 1.05rem; text-align: center; letter-spacing: 2px; color: var(--ink-main); background: transparent; border: none; border-bottom: 1px dashed var(--ink-sub); padding: 0.55rem 2.4rem; outline: none; }
+        .og-eye { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: none; background: transparent; color: var(--ink-sub); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; transition: color 0.2s; }
+        .og-eye:hover { color: var(--primary); }
+        .og-eye svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .og-eye .eye-off { display: none; }
+        .og-eye.is-shown .eye-on { display: none; }
+        .og-eye.is-shown .eye-off { display: block; }
+        .og-btn { margin-top: 1.2rem; width: 100%; padding: 0.65rem; border-radius: 24px; border: 1px dashed var(--ink-sub); background: var(--primary); color: #fff; font-family: var(--font-chinese-title); font-size: 1.1rem; letter-spacing: 1px; cursor: pointer; }
+        .og-btn:disabled { opacity: 0.6; cursor: wait; }
+        .og-msg { min-height: 1.3rem; margin-top: 0.7rem; font-size: 0.85rem; color: var(--maroon-hi, #b45b5b); }
+        .og-hours { font-size: 0.8rem; color: var(--ink-sub); margin: -0.4rem 0 1.1rem; line-height: 1.6; }
+        .og-hours b { color: var(--primary); font-weight: 600; }
     </style>
 </head>
 <body>
@@ -1142,6 +1174,12 @@
                 <p class="qr-cap">长按识别或扫码赞赏 · 转账时请备注单号</p>
             </div>
             <div id="cartList"><div class="empty-cart-msg">空空的~ 快去挑选喜欢的菜吧！</div></div>
+            <div id="qqGate" style="border-top:1px dashed var(--wrapper-border);margin-top:1.4rem;padding-top:1rem;">
+                <div class="paper-field"><label for="claimQq">QQ 号（必填）</label><input id="claimQq" type="tel" inputmode="numeric" maxlength="12" placeholder="5~12 位 QQ 号，领取码发到 QQ 邮箱"></div>
+                <button class="pickup-btn" id="sendOtpBtn" type="button" style="width:100%;margin-top:0.2rem;" disabled>📮 发送领取码到 QQ 邮箱</button>
+                <div class="paper-field" style="margin-top:1rem;"><label for="claimOtp">邮箱里的 6 位领取码（必填）</label><input id="claimOtp" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code"></div>
+                <div id="qqGateMsg" style="font-size:0.82rem;color:var(--ink-sub);line-height:1.7;margin-top:0.4rem;">先把想领的书加入餐盘 → 填 QQ 号 → 点「发送领取码」→ 输入邮箱里 6 位码 → 确认下单。领取码 10 分钟内有效，没收到请看垃圾箱或联系店主。</div>
+            </div>
             <div style="margin-top:1.6rem;">
                 <div class="paper-field"><label for="nick">署名（可不填）</label><input id="nick" type="text" maxlength="16" placeholder="留个名字，老板好记人"></div>
                 <div class="paper-field"><label for="msg">想说的话（可不填）</label><textarea id="msg" rows="2" maxlength="80" placeholder="比如：求返场！"></textarea></div>
@@ -1185,6 +1223,7 @@
             <span style="font-size:0.85rem;">店主核对后，凭「单号 + 凭证」到「🧾 我的订单」领取网盘链接。打赏完全随心，不赏也欢迎常来 ♡</span></p>
             <div class="ok-btn-row">
                 <button type="button" id="okCopy">复制单号和凭证</button>
+                <button type="button" id="okViewOrders" class="ok-tip-btn">🧾 查看我的订单</button>
             </div>
             <div class="ok-btn-row">
                 <button type="button" id="okTip" class="ok-tip-btn">☕ 想请主厨喝杯汽水（随心）</button>
@@ -1262,6 +1301,29 @@
         next();
       })();
     </script>
+
+    <!-- 开业密码：进店口令门（店主后台「🔑 开业密码」随时可改） -->
+    <div class="open-gate" id="openGate">
+      <div class="og-card">
+        <div class="og-title og-open" id="openGateTitle" hidden>𓂂𓈒🐟Blue blue 💭⋆⁺</div>
+        <div class="og-art">
+          <img class="og-art-img" id="ogArtOpen" src="gate-art-open.png" alt="营业中 · Blue blue">
+          <img class="og-art-img" id="ogArtClosed" src="gate-art-closed.png" alt="打烊中 · Panta rhei" hidden>
+        </div>
+        <div class="og-sub" id="openGateSub">小鱼小食堂 · 请输入今日口令进店 ♡</div>
+        <div class="og-hours" id="openHoursInfo"></div>
+        <div class="og-pass-wrap">
+          <input class="og-input" id="openPassInput" type="password" inputmode="text" lang="zh-CN" maxlength="40" placeholder="今日口令" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+          <button class="og-eye" id="openPassEye" type="button" aria-label="显示口令" title="显示口令">
+            <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6c2.4 0 4.4.9 6 2.2M22 12s-3.6 6-10 6c-2.4 0-4.4-.9-6-2.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>
+          </button>
+        </div>
+        <button class="og-btn" id="openPassBtn" type="button" disabled>开门进店 →</button>
+        <div class="og-msg" id="openPassMsg"></div>
+      </div>
+    </div>
+
     <script>
     (function () {
       "use strict";
@@ -1332,10 +1394,171 @@
         stage: "all",
         q: "",
         covers: {},
-        qr: ""
+        qr: "",
+        openPass: "",
+        openPassReady: false
       };
       var byCode = {};
       var TAG = ["tag-a", "tag-b", "tag-c"];
+
+      /* ---- 领餐前置：QQ 邮箱领取码验证（参考休休书屋流程） ----
+         下单前必须填 QQ 号并验证邮箱 6 位领取码，其他下单/查码流程不动。 */
+      var OTP_API = "";  /* 自有服务端：同源 /api，邮件格式由服务端统一控制 */
+      var otpBookId = 13;        /* 默认用参考链接那本（服务方允许 QQ 发码），加载后按 /api/share 刷新候选 */
+      var otpBooks = [13];       /* 候选书目：第一本不支持发码时自动换下一本 */
+      var otpGrant = null;       /* 验证通过后才有值；每次下单成功后失效 */
+      var otpChecking = false;
+      var otpCooldown = 0;
+      var otpCoolTimer = null;
+      var otpFormOn = false;     /* 参考站 FORM_ON：餐盘里有书才打开发码表单 */
+      function stopOtpCool() {
+        if (otpCoolTimer) { clearInterval(otpCoolTimer); otpCoolTimer = null; }
+        otpCooldown = 0;
+        syncOtpGate();
+      }
+      function startOtpCool(sec) {
+        var b = $("sendOtpBtn");
+        otpCooldown = Math.max(0, Math.ceil(Number(sec) || 0));
+        if (otpCoolTimer) clearInterval(otpCoolTimer);
+        if (!b) return;
+        var tick = function () {
+          if (otpCooldown <= 0) { stopOtpCool(); return; }
+          b.textContent = "重新发送（" + otpCooldown + "s）";
+          otpCooldown--;
+        };
+        tick();
+        otpCoolTimer = setInterval(tick, 1000);
+      }
+      /* 智能识别：只有餐盘里已加入书籍，才允许发码；空餐盘时整块表单锁死 */
+      function syncOtpGate() {
+        otpFormOn = state.cart.length > 0;
+        var b = $("sendOtpBtn"), qq = $("claimQq"), code = $("claimOtp");
+        if (qq) qq.disabled = !otpFormOn;
+        if (code) code.disabled = !otpFormOn;
+        if (!b) return;
+        if (!otpFormOn) { b.disabled = true; b.textContent = "请先加入餐盘"; }
+        else if (otpCooldown > 0) { b.disabled = true; }
+        else { b.disabled = false; b.textContent = "📮 发送领取码到 QQ 邮箱"; }
+      }
+      function gateMsg(t, ok, bad) {
+        var el = $("qqGateMsg");
+        if (!el) return;
+        el.textContent = t;
+        el.style.color = ok ? "#0a8f4a" : (bad ? "#c0392b" : "var(--ink-sub)");
+      }
+      function postOtp(path, body) {
+        return fetch(OTP_API + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify(body || {})
+        }).then(function (r) {
+          return r.json().then(function (d) { return { status: r.status, data: d || {} }; })
+            .catch(function () { return { status: r.status, data: {} }; });
+        }).catch(function () { return { status: 0, data: {} }; });
+      }
+      function loadOtpBook() {
+        fetch(OTP_API + "/api/share", { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var now = Date.now(), books = (d && d.books) || [], list = [];
+            for (var i = 0; i < books.length; i++) {
+              var b = books[i];
+              /* 服务端的分享截止时间是 UTC，必须带 Z 解析，否则会误判成已关闭 */
+              var close = Date.parse(String(b.share_close_at || "").replace(" ", "T") + "Z");
+              if (b.claim_mode === "email" && b.id && (!close || isNaN(close) || close > now)) list.push(Number(b.id));
+            }
+            /* 参考链接那本（13）优先；它关闭后依次尝试其他开放书目 */
+            list.sort(function (a, b) { return (a === 13 ? -1 : 0) - (b === 13 ? -1 : 0); });
+            if (list.length) { otpBooks = list; otpBookId = list[0]; }
+          }).catch(function () {});
+      }
+      function sendOtp() {
+        if (otpCooldown > 0) return;
+        /* 智能识别：餐盘里没书就不发码 */
+        if (!state.cart.length) {
+          gateMsg("⚠️ 请先把想领的书加入餐盘，再发送领取码。", false, true);
+          syncOtpGate();
+          return;
+        }
+        var qq = (($("claimQq").value || "") + "").replace(/\s/g, "").trim();
+        if (!/^[0-9]{5,12}$/.test(qq)) { gateMsg("⚠️ 先填 5~12 位 QQ 号，点发送后领取码才会发到 QQ 邮箱", false, true); return; }
+        var btn = $("sendOtpBtn");
+        btn.disabled = true;
+        btn.textContent = "正在发送…";
+        gateMsg("正在发送领取码，请稍候…");
+        otpGrant = null;
+        var i = 0, lastErr = "";
+        function attempt() {
+          if (i >= otpBooks.length) {
+            /* 所有开放书目都试过仍失败：把服务端真实原因显示出来 */
+            gateMsg("⚠️ " + (lastErr || "这个 QQ 暂时无法发码，请稍后再试或联系店主"), false, true);
+            startOtpCool(12);
+            return;
+          }
+          var id = otpBooks[i++];
+          postOtp("/api/otp/send", { qq: qq, book_id: id })
+            .then(function (r) {
+              var d = r.data || {};
+              if (r.status === 200 && d.ok) {
+                otpBookId = id;
+                var mins = Math.round(Number(d.ttl || 600) / 60) || 10;
+                var okmsg = (d.msg || ("领取码已发到 " + qq + "@qq.com")).replace(/[。！!]+$/, "");
+                gateMsg("✅ " + okmsg + "，" + mins + " 分钟内有效。没收到请看一下垃圾箱。", true);
+                startOtpCool(d.cooldown || 60);
+                return;
+              }
+              /* 429 冷却：按钮进入倒计时，不叠红字（对齐参考站） */
+              if (r.status === 429 || Number(d.retry_after || 0) > 0) {
+                gateMsg("刚才发过一封，先看邮箱（含垃圾箱），" + (Number(d.retry_after) || 60) + " 秒后可重发。");
+                startOtpCool(Number(d.retry_after) || 60);
+                return;
+              }
+              /* QQ 不在发放范围 / 今日超限：换下一本开放书目重试 */
+              if (d.code === "NOT_IN_SCOPE" || d.code === "OTP_DAILY_LIMIT") {
+                lastErr = d.error || "这个 QQ 不在发放名单或今日次数已用完";
+                btn.textContent = "正在重试…";
+                attempt();
+                return;
+              }
+              lastErr = d.error || "发送失败，请稍后重试";
+              gateMsg("⚠️ " + lastErr, false, true);
+              startOtpCool(8);
+            })
+            .catch(function () {
+              gateMsg("⚠️ 邮箱验证服务暂时连不上，请检查网络后重试", false, true);
+              startOtpCool(8);
+            });
+        }
+        attempt();
+      }
+      function verifyOtp(silent) {
+        var qq = ($("claimQq").value || "").trim();
+        var code = ($("claimOtp").value || "").trim();
+        if (!/^[0-9]{5,12}$/.test(qq)) { if (!silent) gateMsg("⚠️ 先填 5~12 位 QQ 号", false, true); return Promise.resolve(false); }
+        if (!/^[0-9]{6}$/.test(code)) { if (!silent) gateMsg("⚠️ 请输入邮箱里的 6 位领取码", false, true); return Promise.resolve(false); }
+        if (otpGrant && otpGrant.qq === qq && otpGrant.code === code) return Promise.resolve(true);
+        if (otpChecking) return Promise.resolve(false);
+        otpChecking = true;
+        gateMsg("正在验证领取码…");
+        return postOtp("/api/otp/verify", { qq: qq, book_id: otpBookId, code: code })
+          .then(function (r) {
+            otpChecking = false;
+            var d = r.data || {};
+            if (r.status === 200 && d.grant) {
+              otpGrant = { qq: qq, code: code, grant: d.grant };
+              gateMsg("✅ QQ " + qq + " 已验证，可以下单领餐码了。", true);
+              stopOtpCool();  /* 验证通过立即停掉重发倒计时（对齐参考站） */
+              paintCart();
+              return true;
+            }
+            gateMsg("⚠️ " + ((d && d.error) || "领取码不对或已过期，请重新发送"), false, true);
+            return false;
+          })
+          .catch(function () { otpChecking = false; gateMsg("⚠️ 验证服务暂时连不上，请稍后再试", false, true); return false; });
+      }
+      loadOtpBook();
+      syncOtpGate();  /* 初始化：餐盘空 → 发码表单锁定 */
 
       function toast(msg) {
         var t = $("toast");
@@ -1381,6 +1604,8 @@
 
       /* ===== 简介解析：把「标签：」「主角：」两行约定抽出来做成标签，其余当正文 =====
          常见剧情词（HE/小甜饼/甜宠…）即使没写标签行也会自动识别成标签 */
+      /* 固定简介：按书名写死，所有设备打开都显示同一份内容，不被本地/云端数据覆盖 */
+      var SODA_FIXED_INTROS = {"降水概率百分百":"秦灿×谢以津\n身材很好的年下混血小狗攻×冷静天然直球美人受\n\n秦灿英俊阳光人缘好，实验室里的人都很喜欢他。\n谢以津是个例外。\n―\n秦灿：“前辈，这是我做的课题方向，你……”\n谢以津：“抱歉，我不喜欢合作。”\n秦灿：“下周我的生日派对，你……”\n谢以津：“抱歉，我没有时间。”\n―\n谢以津的学术能力卓越，但为人冷淡疏离。\n——然而某个暴雨的夜晚，秦灿在实验室撞到了面色绯红、意识不清的谢以津。\n混乱拉扯间，谢以津的手碰到了秦灿的胸肌。\n谢以津喃喃：“好软。”\n秦灿：“什么？”\n谢以津的手又滑到了秦灿的腹肌，自言自语道：“果然……好好摸。”\n秦灿面红耳赤：“前辈？！”\n下一秒，谢以津直接把脸埋在秦灿的胸口，喘息着开口道：“别动。”\n秦灿被谢以津抱了一晚。\n―\n雨过天晴，两人相对无言。\n谢以津盯着秦灿结实的小臂：“我可以和你合作你之前提出的课题，但从今天起，你需要在小雨的时候和我牵手，中雨的时候和我拥抱，暴雨的时候陪我一起睡，可以吗？”\n秦灿：……？\n受患有特殊的天气感应症，下雨的时候会虚弱发烧，必须和软乎乎的温暖东西贴贴才能缓解，他非常馋攻的身子（字面意思）。\n— ⚜ —\nHE\n小甜饼\n甜宠\n搞笑\n年下\n攻胸真的很大\n受说话真的很色","岁月间":"季钦扬×谢孟\n俊美深情音乐才子攻×温和谦逊帅气职场精英学霸受\n\n原本是优等生的谢孟因为中考失利去了W高，从而认识了与自己性格完全相反的季钦扬。\n―\n在高中青春洋溢的岁月里，两位少年渐渐相爱，并一起考上同一个地方的大学。\n―\n在经历过青春，梦想和现实环境的磨砺，两人间的羁绊也越发深刻，最终回归故里，携手相伴一生的岁月故事。\n―\n那是我爱的少年，陪我走过青葱岁月与风华流年。\n此文又名 《虐狗传奇》 《苏州旅游宣传手册》《帝都旅游美食租房攻略》《各种软广告宣传指南》\n— ⚜ —\n甜宠\nHE\n强强\n校园\n攻美受帅是命题作文","拥抱地心引力":"梁牧也×池羽\n热爱野攀和登山的户外摄影师/纪录片导演攻×大山野雪自由式单板滑手受\n\n三年前，梁牧也卖掉所有户外装备，本打算专心做棚内的商业摄影师。可机缘巧合，他在大洋彼岸遇到了个滑野雪的，天不怕地不怕，把他发的那些誓轻而易举地全击碎了。比如不喝酒，不冲动，不踏入雪山半步，不爱上不该爱的人。\n―\n池羽那时候的生活简单，吃饭、睡觉、滑雪，梦想也简单，要做世界上最好的自由式滑手，滑最高的大山。一年之后，他成功复出，成为世界野雪巡回赛上冉冉升起的新星。韦尔比耶的南面峰有一条线以他的名字命名，世界之巅触手可及，可他却追不回曾经咫尺之间的那个人。\n―\n不要命的遇到更不要命的。\n―\n两个各有梦想的年轻人经历一切后终于走上顶峰。相识于一个冬日，本以为彼此是对方生命里的过客，道别时没带走一片云彩，却掀起一场风暴。\n寒冬如盛夏的爱情和人生故事。\n封面credit: @一勺酸橙汁\n— ⚜ —\nHE\n正剧\n强强\n职业\n年上\n冰雪\n极限体育\n阴差阳错\n天作之合\n破镜重圆","北鸟南寄":"徐致远×俞尧\n浪子少爷攻×清淡美人受\n\n【“我”是讲述者，并非主角。】\n―\n爷爷说，每个人都会遇见一只候鸟。\n让人一边抓心挠肝地企盼，一边又知道，它在某个明天一定会回来。\n可我人生功成名就，却没等来一只鸟。\n老头子在墓碑上看着我，笑得幸灾乐祸，于是我不甘心地去读他的这辈子。\n―\n某年十月中旬，我找到了爷爷抽屉里数封未曾寄出的信，阅罢忍不住提笔，擅自写下了一个横冲直撞的十八岁少年在银杏叶地的一见钟情。\n―\n这个故事关于一个小混蛋和他漂亮又矜傲的小叔叔。\n徐致远的爱人，藏于心底六十年有余。\n―\n*祖辈爱情。\n*辈分叔*，无伦理关系。\n*第一人称＋第三人称，回忆风。\n*1V1\n*结局问题见16章作话：个人偏向于HE，感情线始终不渝。\n2021.09.21成文\n— ⚜ —\nHE\n年下\n民国\n回忆风\n祖辈爱情","置换凶途":"程泽生×何危\n美人警察攻×外冷内热警察受\n\n猫耳FM广播剧两季已完结，欢迎收听~\n―\n何危接手一桩废弃公馆里的命案，死者程泽生，男，钢琴家，死于枪杀。\n同一时间，同一座公馆里，程泽生正在带队查看现场，死者何危，男，公司职员，窒息身亡。\n―\n不同的世界，不同的职业，唯一的共同点即是他们在对方的世界已经死亡。\n究竟是什么将两个平行世界里追查命案的主角相连，时间与空间的碰撞，两个平行空间悄然发生异变，何危逐渐发现这是一个解不开的局，在循环的命运里挣扎蹉跎，该如何才能拯救程泽生？\n―\n没有相遇，就没有开始。\n零点钟声响起，他是否还会站在对面？\n―\n提醒：程攻何受\n— ⚜ —\nHE\n强强\n年下\n业界精英\n悬疑推理\n异闻传说\n烧脑","小疯子装乖指南":"沈于淮×陈其昭\n欲擒故纵三分套路七分心机深沉攻×外表软萌可爱实际性格乖戾恶劣疯子受\n\n【已签约大陆简体，进度@晋江李温酒】\n―\n陈其昭重生了，回到了他还是陈家恶劣小霸王的十八岁。\n这时候他哥哥还没遭遇车祸，父母也是身体健康未患重疾，陈家也还是那个风风光光的陈家，所有人都当他还是那个一无是处任人宰割的草包。\n―\n“天天只知道跟他哥吵架，骄纵任性！”\n“人长得不错，可惜是个蠢货。”\n“那不就是废物吗？伺候好就行了。”\n“陈家那孩子可惜了。”\n见到满怀心思的狐朋狗友，虎视眈眈的老鼠，暗地里谋划算计的老狐狸。\n陈其昭重新戴上骄纵的面具：这么爱演？那不如一起演？\n后来所有人都发现，这一场戏演到最后，要么倾家荡产，要么锒铛入狱。\n―\n陈其昭一生肆意妄为，很多人讨厌他。\n可当他受众人污蔑千夫所指的时候，只有沈于淮给他道过不公。\n―\n别人对他的看法如何无所谓，但在沈于淮面前，他不想给他太坏的印象。\n后来他打听了一下，沈于淮喜欢乖的。\n所以每次遇见沈于淮，他都收敛所有恶劣，变得乖乖的。\n―\n无论外边怎么疯传陈其昭，在沈于淮印象里，陈其昭一直是个乖小孩。\n直到某一次他撞见陈其昭出手教训街头混混，出手狠厉，放话恶劣，与平时的他天壤地别。\n见到他，陈其昭松开了手，有些牵强地说：“其实我真的很乖，现在这样子都是装出来的，不然我会被人欺负。”然后他见圆不下去了，自暴自弃道：“你相信我吗？”\n沈于淮沉默了会，面不改色：“我相信你。”\nps：\n1.强强、复仇爽文、复仇主线。\n2.排雷：受有心理疾病，非完美人设主角。\n3.想到再补充~\n— ⚜ —\nHE\n强强\n天作之合\n重生\n商战\n轻松\n小霸王重生复仇路","SCI谜案集":"白玉堂×展昭\n青梅竹马刑警攻×天才心理学博士受\n\nS.C.I.，特殊罪案专门调查小组，是刑警总局根据局长的提议成立的，专门调查特重大案件的专案组，由警局各个部门抽调精锐组成。\n―\n一桩桩匪夷所思的案件，一个个令人费解的谜团……学术究竟是什么？是花哨的幻术，还是杀人于无形的法术，亦或只是哗众取宠的招数～～展昭白玉堂领衔S.C.I.，为你解开环环相扣的谜案。\n―\n一对是青梅竹马欢喜冤家的刑警和心理学博士；\n一对是冷艳女王和腹黑帝王；\n一对是智商超高却天然呆的别扭小孩和坏心眼的魔术师；\n还有一个隐在暗处，天使与魔鬼的结合体。\n―\nJQ和案情同步展开……谁才是最后的赢家，这是一场天才之间的较量。\n— ⚜ —\nHE\n鼠猫现代\n心理学探案\n七五\n惊悚\n情有独钟\n青梅竹马\n轻松","社畜不要网恋":"李净生×徐何\n精英上司攻×普通打工人受\n\n徐何跳槽后发现新上司李净生竟然是自己的网恋对象，而这个上司比他还小两岁，这让不谈年下的徐何十分苦恼。\n为了不伤害一个年轻男人的心，徐何没有直接提出分手，而是试着在李净生不知情的情况下与对方拉近关系，想要了解一下李净生。\n―\n公司里，徐何工作认真从不出错，午休时间，徐何制造偶遇和李净生一起坐咖啡厅，下了班，徐何故意加班留到和李净生一起离开。\n李净生很快有所察觉，并矜持着等待徐何告白。\n―\n直到某一天，徐何意外发现他弄错了网恋对象，想起这段时间的所作所为，徐何十分羞愧，于是立刻停止了对李净生的骚扰。\n被徐何躲着的第三天，李净生不满意了。\n人呢？还追不追了？\n―\n*文案不是徐的视角。\n*笔力一般全文胡扯。\n*礼貌请离语文老师写作指导道德标兵。\n*随缘更新\n*封面是自己做的。\n―\n下本：CP1907272\n末日，把失忆白月光当狗养\n―\n— ⚜ —\nHE\n误会\n网恋\n蓄意恋爱\n年下\n职业\n强强\n复仇\n腹黑游戏\n彩虹捕梦网","不想了":"季尧×杨贺\n偏执疯批狠厉皇子攻×狠毒貌美权宦受\n\n本想养只小奶狗，结果是条疯狗。\n―\n季尧总是对杨贺说喜欢，一张俊美有着少年气的脸庞，笑着露出小虎牙说：喜欢公公。\n某一次杨贺问季尧喜欢他什么？\n季尧从杨贺那里讨了一番便宜之后才慢悠悠的回答：“就喜欢公公的口是心非，虚情假意。”\n说着笑出了声。\n杨贺却觉得季尧真是脑子摔坏了，越来越疯。\n―\n两人干的是谋权篡位的勾当，合作却又相互利用。\n“你扪心自问，你们难道不是想一石二鸟先除了他们，再杀了我？”杨贺道，神态冷漠又傲。\n―\n“公公可真是半点没将我的话放在心上。”\n“你可是我的命啊。”\n“谁要我的命，我就让谁死。”\n―\n他不会死于季尧登基那一年。\n他还有很长很长的路可走，无论是好或坏，季尧都会和他一起。\n从今往后，声名狼藉也好，遗臭万年也罢，他们的名字将永远留载史册，被钉在一起，至死不休。\n―\n阅读须知*\n前期都是戏精，一个装乖一个扮温柔\n双恶人，攻有点疯\n主角三观不代表作者三观。\n— ⚜ —\nHE\n古代\n重生\n双恶人\n疯批攻","麻辣烫老板的春天":"方志春×杨川穹\n糙汉包工头攻×跛脚小老板受\n\n【市井】一中学校对面的小巷里，有个麻辣烫小摊。\n小老板有点跛脚，但长得白白净净，逢人就笑，看着温和又秀气，小摊也收拾的一丝不苟，最重要的是味道好、价格实惠，很受学生们的欢迎。\n―\n小老板的目标不大，把妹妹供上大学，在小县城有个属于自己的房子就好，至于找对象和结婚——小老板没想过。\n小老板是个不太“正常”的男人，在小县城，这样的人太过离经叛道，他一直藏得很好。\n―\n突然有一天，他的小摊上来了一个不是学生的常客，男人的话不少，五官冷硬俊朗，身材高大，肌肉线条分明，浑身充满荷尔蒙的气息，对小老板很是照顾。\n后来男人每一次的靠近，小老板都会不由自主低着头，耳尖红的要滴血。\n―\n火热连载中CP1771012 换攻 拒绝老婆，老婆差点变成弟弟的老婆\n— ⚜ —\nHE\n市井\n美食\n甜宠","澹酒煮茶":"方泽生×付景轩\n前期有点冷漠的清纯少女攻×放荡不羁心机受\n\n轮椅攻，非典型代嫁。\n―\n付景轩代替妹妹嫁给了四大茶行之首的方大当家方泽生。\n方泽生是个瘸子，瘫在轮椅上多年，手无实权，还性功能障碍，权不权的无所谓，腿能不能站起来也无妨，反正你付二爷也不是冲着这些身外之物！\n―\n「你怎么......在这里？」\n「你不愿见我，我总得想办法来见见你啊。」\n―\n历史架空/不V/感谢 @啧啧啧啧好看 做的封面\n— ⚜ —\nHE\n恋爱流\n架空\n勉强强强也可能勉强不来","求助：老婆变心了怎么办":"周怀×沈清许\n长发美人表面清冷实则呆瓜受×表面温柔实则鬼畜隐忍犬系攻\n\n全文完-正文阅读仅需几块，感谢宝宝们支持正版！\n―\n求助：老婆出轨了怎么办\n某天，一个无人问津的婚恋论坛突然冲上了热搜第一。\n―\n起因是一位与妻子从校服到婚纱的苦主，发帖求助：七年之痒，我的老婆可能真的出轨了。\n苦主洋洋洒洒几万字，详细记述了自己对妻子一见钟情，朝思暮想，最后勇敢出击，历尽艰辛，抱得美人归的恋爱历程，看的人鼻酸眼酸涕泪横流，纷纷表示同情，询问你是怎么发现自己绿了。\n事情的转折点在这。\n―\n苦主语气沉重：那天照常跟踪他到地下车库，他没有在驾驶室先喝口水再开车，而是专注地在手机上聊天，设备有限，没有看到内容，但他笑的很甜。\n路人：哦确实……等等？\n苦主哀怨万分：他把我放进他手机·手表·项链·背包里的定位器拆了，还跟我大吵一架，定位最后消失的地点是个五星级宾馆。\n路人：………呃？\n苦主痛苦崩溃：我该怎么办，我真的特别爱我老婆……\n路人：真诚建议，爱一个人是尊重他，信任他，给予他充分的自由，楼主去跟老婆摊牌求原谅吧，保证痛改前非就行。\n苦主：不行啊。\n苦主：他前夫就这么干的，然后我就从小三转正了。\n路人：？？？？？\n―\n【攻人格分裂，又当正宫又当小三兼任前夫，三个人格，左右脑互搏但都是一个身体一个人】\n1-He双洁\n2-逻辑死，大概率是搞笑小白文，涉及科研内容全是胡编乱造\n3-这本是攻暗恋，攻身心唯一只有受，更多的不剧透惹。\n4-老夫老妻把所有人当普勒一环的故事（x\n— ⚜ —\nHE\n都市\n豪门世家\n七年之痒\n甜文\n万人迷\n老婆再爱我一次","穿书后被主角受强制爱了":"江遇×沈意\n疯批美人攻×温柔哑巴受\n\n《肆意宠爱》是某网站热度第一的文，里面的主角受江遇是个身负万人迷光环的大美人，全篇文百分之九十的篇幅描写了他跟五个攻的名场面。\n而沈意，他穿进了这本书里。\n―\n幸运的是，他只是个小炮灰，出场时间凑不到两章的那种\n不幸的是，他穿的角色是沈家的傻儿子，给主角受使绊子，最后被主角攻之一害得家破人亡，流落街头而死。\n―\n穿书后的沈意一边需要维持傻子人设，一边远离主角团，坚定绝不作死、绝不找事儿的原则。\n不过就算他这么小心，意外还是发生了。\n沈意按照原文的剧情，和季家千金订婚。\n―\n订婚当天，出国三年的江遇突然出现在婚礼现场，并把沈意劫走了。\n云里雾里的沈意以为自己要死了，但是等待他的却是江遇的囚禁！\n— ⚜ —\nHE\n高速\n双x\n穿书\n墙纸\n囚禁","穿成疯批万人迷的舔狗":"谢祤×宋听\n绿茶疯批攻×老实咸鱼受\n\n宋听一觉醒来穿进了某本np小黄文里，主角受名叫谢祤，出生自带万人迷光环。\n宋听则穿成了谢祤的哥哥，一名男n号，连和谢祤亲嘴的戏份都没有，不过同样爱慕谢祤，是谢祤的头号舔狗。\n―\n在被迫走完剧情后，宋听迅速打包行李，远离万人迷、远离剧情，过自己的小资生活，还谈了个体贴入微的男朋友。\n但宋听没想到的是，他把男朋友带回谢家的第二天会在谢祤床上醒过来。\n―\n宋听以为两人属于是酒后乱性，给谢祤磕磕盼盼解释说不用在意、不用负责。\n谢祤反手掐着宋听的脖子，把人压在身下，漂亮的眉眼倏然变得阴沉，他舔了舔尖牙，嘴角勾出意味不明的笑容，嗓音狠戾：“哥哥，始乱终弃可不是个好习惯。”\n— ⚜ —\nHE\n现代\n穿书\n双x\n墙纸\n轻松\n香香\n1V1"};
       var PLOT_WORDS = ["HE", "BE", "小甜饼", "甜宠", "甜文", "治愈", "破镜重圆", "先婚后爱", "强强", "年下", "年上", "校园", "都市", "古代", "现代", "架空", "悬疑", "推理", "万人迷", "穿书", "重生", "追妻火葬场", "双洁", "1v1", "强制爱", "疯批", "甜虐", "虐文", "爽文", "群像", "无限流", "轻喜剧", "单元剧", "日常向"];
       function isPlotWord(w) {
         if (/^he$/i.test(w) || /^be$/i.test(w)) return true;
@@ -1393,11 +1618,17 @@
         return false;
       }
       function parseIntro(raw) {
-        var proseLines = [], tags = [], cast = [], persona = [];
+        var proseLines = [], tags = [], cast = [], persona = [], inTagSection = false;
         var lines = String(raw || "").split(/\r?\n/);
         for (var i = 0; i < lines.length; i++) {
           var ln = lines[i].trim(), m;
           if (!ln || /^[-—－_·*#=]{1,6}$/.test(ln)) continue;
+          if (/^[—–-]\s*⚜\s*[—–-]$/.test(ln)) { inTagSection = true; continue; }
+          if (inTagSection) {
+            var tl = ln.replace(/[、,，/／|]+$/g, "");
+            if (tl && tags.indexOf(tl) < 0) tags.push(tl);
+            continue;
+          }
           if ((m = ln.match(/^(标签|tags?)[:：]\s*(.+)$/i))) {
             var ws = m[2].split(/[、,，/／|·\s]+/);
             for (var a = 0; a < ws.length; a++) if (ws[a]) tags.push(ws[a]);
@@ -1446,7 +1677,7 @@
             }
           }
         }
-        return { prose: text, tags: tags.slice(0, 10), cast: cast.slice(0, 4), persona: persona.slice(0, 4) };
+        return { prose: text, tags: tags.slice(0, 16), cast: cast.slice(0, 4), persona: persona.slice(0, 4) };
       }
 
       function backHTML(b) {
@@ -1605,8 +1836,9 @@
         $("tabBadge").style.display = n ? "flex" : "none";
         $("tabBadge").textContent = n;
         totalEl.textContent = state.cart.length + " 道 · 随心赞赏";
-        btn.disabled = !state.cart.length || state.sending || !state.online;
-        btn.textContent = state.sending ? "正在送入后厨…" : (state.online ? "确认下单 · 生成单号" : "等待连接云端…");
+        btn.disabled = !state.cart.length || state.sending || !state.online || !otpGrant;
+        btn.textContent = state.sending ? "正在送入后厨…" : (!state.online ? "等待连接云端…" : (otpGrant ? "确认下单 · 生成单号" : "先验证 QQ 邮箱领取码"));
+        syncOtpGate();
 
         if (!state.cart.length) {
           listEl.innerHTML = '<div class="empty-cart-msg">空空的~ 快去挑选喜欢的菜吧！</div>';
@@ -1684,7 +1916,12 @@
       }
       function applyBooks() {
         /* 主页展示所有书：未上架 / 已下架的书也显示，但按钮为「暂不开放领餐」不可下单 */
-        state.books = (state.allBooks || []).slice();
+        /* 固定简介按书名写死：克隆一份再覆盖，原始数据（含后台保存内容）不受影响 */
+        state.books = (state.allBooks || []).map(function (src) {
+          var b = Object.assign({}, src);
+          if (Object.prototype.hasOwnProperty.call(SODA_FIXED_INTROS, b.title)) b.intro = SODA_FIXED_INTROS[b.title];
+          return b;
+        });
         byCode = {};
         state.books.forEach(function (b) { byCode[b.code] = b; });
         /* 强规则兜底：餐盘里只保留当前上架中的菜，已下架/未上架的立即移出 */
@@ -1821,6 +2058,9 @@
       async function submitOrder() {
         if (!state.cart.length || state.sending) return;
         if (!state.online) { toast("还没连上云端，稍等一下再提交。"); return; }
+        /* 前置关卡：QQ 号 + 邮箱 6 位领取码验证通过才允许下单 */
+        var verified = await verifyOtp(false);
+        if (!verified) return;
         var last = Number(localStorage.getItem("sodaLastBallot") || 0);
         if (Date.now() - last < 8000) { toast("刚提交过一单，等几秒再来。"); return; }
 
@@ -1847,7 +2087,20 @@
           }));
           if (!r || !r.order_no) throw (r && r.error) || new Error("下单失败");
           localStorage.setItem("sodaLastBallot", String(Date.now()));
-          saveMyOrder({ order_no: r.order_no, query_token: r.query_token, pickup_code: r.pickup_code || "", total_cents: r.total_cents, item_count: r.item_count, created_at: new Date().toISOString() });
+          var myRec = { order_no: r.order_no, query_token: r.query_token, pickup_code: r.pickup_code || "", total_cents: r.total_cents, item_count: r.item_count, qq: otpGrant ? otpGrant.qq : "", created_at: new Date().toISOString() };
+          saveMyOrder(myRec);
+          /* 跨设备共享账本：单子同步报给服务端，店主后台在任何设备/浏览器都能收集到并统一发放 */
+          reportSharedOrder({
+            order_no: r.order_no, query_token: r.query_token, pickup_code: r.pickup_code || "",
+            book_ids: picks.slice(), item_count: r.item_count, total_cents: r.total_cents,
+            nickname: ($("nick").value || "").trim().slice(0, 16) || null,
+            reader_note: ($("msg").value || "").trim().slice(0, 80) || null,
+            qq: myRec.qq, created_at: myRec.created_at
+          });
+          /* 领取码一次性使用：下单成功后清空验证状态，下一单要重新发码验证 */
+          otpGrant = null;
+          $("claimOtp").value = "";
+          gateMsg("领取码已使用，下次下单请重新发送到 QQ 邮箱。");
           state.lastOrder = r;
           $("okNo").textContent = r.order_no + " · " + r.item_count + " 道";
           $("okPickup").textContent = r.pickup_code || "····";
@@ -1869,6 +2122,29 @@
           paintCart();
           toast((err && err.message) ? String(err.message) : "提交失败：网络异常，请稍后再试。");
         }
+      }
+
+      /* ---------- 跨设备共享账本（上报 + 任意设备查单） ----------
+         原有浏览器本地订单流程完全不动；这里只额外跟自有服务端同步一份，
+         让店主后台能收集所有设备的单子、读者换设备也能查到发放结果。 */
+      function reportSharedOrder(o) {
+        try {
+          fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify(o)
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      function rememberSharedOrder(o) {
+        if (!o || !o.order_no) return;
+        var arr = myOrders().filter(function (x) { return x.order_no !== o.order_no; });
+        arr.unshift({ order_no: o.order_no, query_token: o.query_token || "", pickup_code: o.pickup_code || "",
+          total_cents: o.total_cents || 0, item_count: o.item_count || 1, qq: "",
+          created_at: o.created_at || new Date().toISOString(), status: o.status, delivery: o.delivery });
+        try { localStorage.setItem("sodaMyOrders", JSON.stringify(arr.slice(0, 30))); } catch (e) {}
+        paintMyOrders();
       }
 
       /* ---------- 我的订单 / 凭证查单 ---------- */
@@ -1935,13 +2211,27 @@
       }
 
       async function doLookup(no, token) {
+        var r = null;
         try {
-          var r = unwrap(await cloud.database.rpc("soda_order_lookup", { p_order_no: no, p_token: token }));
-          paintLookup(r);
-          if (r && r.status === "已发放") showTipModal(no, true);
-        } catch (err) {
-          $("lkResult").innerHTML = '<div style="color:var(--ink-sub);font-style:italic;font-size:0.88rem;margin-top:0.6rem;">查询失败：' + esc((err && err.message) || "网络异常") + '</div>';
+          r = unwrap(await cloud.database.rpc("soda_order_lookup", { p_order_no: no, p_token: token }));
+        } catch (err) { r = null; }
+        /* 跨设备：单子可能是在别的设备下的，本地浏览器没有 → 再查服务端共享账本 */
+        if (!r || r.status !== "已发放") {
+          try {
+            var resp = await fetch("/api/orders/lookup?no=" + encodeURIComponent(no) + "&token=" + encodeURIComponent(token), { cache: "no-store" });
+            var d = await resp.json();
+            if (d && d.ok && d.order) {
+              if (!r || (r.status !== "已发放" && d.order.status === "已发放")) r = d.order;
+              rememberSharedOrder(d.order);
+            }
+          } catch (e) {}
         }
+        if (!r) {
+          $("lkResult").innerHTML = '<div style="color:var(--ink-sub);font-style:italic;font-size:0.88rem;margin-top:0.6rem;">没查到这张单子，核对一下单号和凭证再试试。</div>';
+          return;
+        }
+        paintLookup(r);
+        if (r.status === "已发放") showTipModal(no, true);
       }
 
       function copyText(text) {
@@ -1965,6 +2255,10 @@
         var on = (map.bgm_on || "") === "1";
         var url = (map.bgm_url || "").trim();
         if (!on || !url) return;
+        /* 相对路径（如写死的本地 HACHI.mp3）先补全成绝对地址，避免与 audio.src 比较时反复重设 */
+        if (!/^https?:\/\//i.test(url) && !/^data:/i.test(url)) {
+          url = new URL(url, location.href).href;
+        }
         var vol = Math.min(1, Math.max(0, Number(map.bgm_vol) || 0.28));
         if (!bgm) {
           bgm = new Audio();
@@ -1992,6 +2286,175 @@
           document.addEventListener("touchstart", kick);
         });
       }
+      /* 店内公告：写死在代码里。任何设备、任何后台改动都不影响前台展示；
+         后台「店内公告板」仍可编辑保存数据，但前台固定显示这段文字。 */
+      var SODA_FIXED_NOTICE = "欢迎光临 SodaFish 小食堂 ♡\n不定期上架鱼饭套餐和饭后甜点～";
+
+      /* ---------- 开业密码 + 营业时段：进店口令门 ----------
+         口令与营业时段都只存服务端，绝不下发明文。前端每次进店都弹门、手动输入，
+         提交给 /api/openpass/verify 由服务端判定（打烊时段口令正确也不放行）。
+         不记住、不自动填、不超时放行；每 20 秒刷新营业状态，到点打烊自动重新弹门。 */
+      var SODA_OPEN_PASS_DEFAULT = "鱼鱼咕嘟12";
+      var SODA_MSG_OPEN = "𓂂𓈒🐟Blue blue 💭⋆⁺";
+      var SODA_MSG_CLOSED = "✦⸝🐟˚ 𝑷𝒂𝒏𝒕𝒂 𝒓𝒉𝒆𝒊⊹🫧";
+      // 数学粗斜体字母（U+1D468–U+1D49B）在 Great Vibes 里没有字形，会回退成普通衬线体；
+      // 渲染时转成 ASCII，让打烊提示语和开业提示语用同一款花体字体呈现。
+      function sodaClosedToAscii(s) {
+        var out = "";
+        for (var i = 0; i < s.length; i++) {
+          var cp = s.codePointAt(i);
+          if (cp >= 0x1D468 && cp <= 0x1D481) { out += String.fromCharCode(65 + cp - 0x1D468); i++; }
+          else if (cp >= 0x1D482 && cp <= 0x1D49B) { out += String.fromCharCode(97 + cp - 0x1D482); i++; }
+          else out += s.charAt(i);
+        }
+        return out;
+      }
+      var WD_CN = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+      function hoursLine(hs) {
+        if (!hs || !hs.enabled) return "营业时间未设限制 · 口令进店";
+        var days = (hs.days || []).map(function (d) { return WD_CN[d] || ""; }).filter(Boolean).join("、");
+        var wins = (hs.windows || []).map(function (w) { return w.start + "–" + w.end; }).join(" / ");
+        var base = (days === WD_CN.join("、") ? "每天" : days) + " " + wins + "（北京时间）";
+        if (!hs.open) return "营业时间 " + base + (hs.next_open ? " · <b>下次开门 " + esc(hs.next_open) + "</b>" : " · <b>今日已打烊</b>");
+        return "<b>营业中</b> · " + base + (hs.next_close ? " · " + esc(hs.next_close) + " 打烊" : "");
+      }
+      function hideOpenGate() { var g = $("openGate"); if (g) g.hidden = true; }
+      function showOpenGate(clear) {
+        var g = $("openGate"); if (!g) return;
+        g.hidden = false;
+        if (clear !== false) {
+          var inp = $("openPassInput"); if (inp) inp.value = "";
+          $("openPassMsg").textContent = "";
+        }
+      }
+      function renderOpenGate() {
+        var g = $("openGate"); if (!g || !state.openPassReady) return;
+        var hs = state.hours;
+        var closed = !!(hs && hs.enabled && !hs.open);
+        var inp = $("openPassInput"), btn = $("openPassBtn");
+        var info = $("openHoursInfo");
+        if (info) info.innerHTML = hoursLine(hs);
+        var title = $("openGateTitle"), sub = $("openGateSub");
+        var artOpen = $("ogArtOpen"), artClosed = $("ogArtClosed");
+        if (closed) {
+          if (title) { title.className = "og-title og-closed"; title.textContent = sodaClosedToAscii(SODA_MSG_CLOSED); }
+          if (artOpen) artOpen.hidden = true;
+          if (artClosed) artClosed.hidden = false;
+          if (sub) sub.textContent = "小鱼小食堂 · 打烊休息中，等开门再来 ♡";
+          if (inp) inp.hidden = true;
+          if (btn) btn.hidden = true;
+          $("openPassMsg").textContent = "";
+          state.openPassPassed = false;
+          showOpenGate();
+          return;
+        }
+        if (title) { title.className = "og-title og-open"; title.textContent = SODA_MSG_OPEN; }
+        if (artOpen) artOpen.hidden = false;
+        if (artClosed) artClosed.hidden = true;
+        if (sub) sub.textContent = "小鱼小食堂 · 请输入今日口令进店 ♡";
+        if (inp) inp.hidden = false;
+        if (btn) btn.hidden = false;
+        if (btn && !openPassBusy) btn.disabled = false;
+        if (state.openPassEnabled === false || state.openPassPassed) { hideOpenGate(); return; }
+        showOpenGate();
+      }
+      function applyGateInfo(d) {
+        if (!d || !d.ok) return;
+        state.openPassEnabled = !!d.enabled;
+        if (d.hours) state.hours = d.hours;
+        state.openPassReady = true;
+        renderOpenGate();
+      }
+      /* 启动 + 每 20 秒刷新：同源 API 不可用时按「启用口令、无营业限制」处理，绝不自动放行 */
+      (function pollGate() {
+        function once() {
+          try {
+            var x = new XMLHttpRequest();
+            x.open("GET", "/api/openpass", true);
+            x.timeout = 8000;
+            x.onreadystatechange = function () {
+              if (x.readyState !== 4) return;
+              if (x.status === 200) {
+                try { applyGateInfo(JSON.parse(x.responseText)); }
+                catch (e) { state.openPassReady = true; renderOpenGate(); }
+              } else { state.openPassReady = true; renderOpenGate(); }
+            };
+            x.onerror = x.ontimeout = function () { state.openPassReady = true; renderOpenGate(); };
+            x.send(null);
+          } catch (e) { state.openPassReady = true; renderOpenGate(); }
+        }
+        state.openPassEnabled = true;
+        once();
+        setInterval(once, 20000);
+      })();
+      var openPassBusy = false;
+      state.openPassPassed = false;
+      function submitOpenPass() {
+        if (openPassBusy) return;
+        var v = ($("openPassInput").value || "").trim();
+        if (!v) { $("openPassMsg").textContent = "先输入口令哦～"; return; }
+        openPassBusy = true;
+        var btn = $("openPassBtn"); if (btn) btn.disabled = true;
+        $("openPassMsg").textContent = "正在核对…";
+        try {
+          var x = new XMLHttpRequest();
+          x.open("POST", "/api/openpass/verify", true);
+          x.timeout = 10000;
+          x.setRequestHeader("Content-Type", "application/json");
+          x.onreadystatechange = function () {
+            if (x.readyState !== 4) return;
+            openPassBusy = false;
+            var d = null;
+            try { d = JSON.parse(x.responseText); } catch (e) {}
+            if (x.status === 200 && d && d.ok) {
+              state.openPassPassed = true;
+              if (d.hours) state.hours = d.hours;
+              hideOpenGate(); $("openPassMsg").textContent = "";
+            } else {
+              if (d && d.closed) {
+                if (d.hours) { state.hours = d.hours; renderOpenGate(); }
+                else showOpenGate();
+              }
+              if (btn) btn.disabled = false;
+              $("openPassMsg").textContent = (d && d.error) ? d.error : "口令核对服务暂时连不上，请稍后再试";
+              var ii = $("openPassInput"); if (ii && !ii.hidden) ii.select();
+            }
+          };
+          x.onerror = function () {
+            openPassBusy = false; if (btn) btn.disabled = false;
+            $("openPassMsg").textContent = "口令核对服务暂时连不上，请稍后再试";
+          };
+          x.ontimeout = function () {
+            openPassBusy = false; if (btn) btn.disabled = false;
+            $("openPassMsg").textContent = "口令核对超时，请稍后再试";
+          };
+          x.send(JSON.stringify({ open_pass: v }));
+        } catch (e) {
+          openPassBusy = false; if (btn) btn.disabled = false;
+          $("openPassMsg").textContent = "口令核对失败，请稍后再试";
+        }
+      }
+      $("openPassBtn").addEventListener("click", submitOpenPass);
+      /* 眼睛按钮：点一下显示明码，再点一下隐藏；只切 type，不动输入法属性 */
+      (function () {
+        var eye = $("openPassEye"), inp = $("openPassInput");
+        if (!eye || !inp) return;
+        eye.addEventListener("click", function () {
+          var show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          eye.classList.toggle("is-shown", show);
+          eye.setAttribute("aria-label", show ? "隐藏口令" : "显示口令");
+          eye.setAttribute("title", show ? "隐藏口令" : "显示口令");
+          try { inp.focus(); } catch (e) {}
+        });
+      })();
+      $("openPassInput").addEventListener("keydown", function (e) {
+        /* 中文输入法组字时别抢回车，否则候选字选不出来 */
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter") { e.preventDefault(); submitOpenPass(); }
+      });
+      $("openPassInput").setAttribute("autocomplete", "off");
+
       async function loadSettings(attempt) {
         try {
           var data = unwrap(await cloud.database.from("soda_settings").select("key,value")) || [];
@@ -2037,12 +2500,9 @@
               tp.src = av;
             });
           }
-          /* 店内公告板：后台「店内公告板」写的 shop_notice，留空不显示 */
-          var nb = (map.shop_notice || "").trim();
-          if (nb) {
-            $("noticeBody").textContent = nb;
-            $("noticeBoard").hidden = false;
-          }
+          /* 店内公告板：公告写死在代码里，不再跟随后台保存的 shop_notice 变化 */
+          $("noticeBody").textContent = SODA_FIXED_NOTICE;
+          $("noticeBoard").hidden = false;
         } catch (e) {
           /* 云端接口偶发超时：指数退避重试，避免一次失败导致本次进店没音乐/没公告 */
           if ((attempt || 0) < 4) {
@@ -2256,6 +2716,19 @@
         if (!r.order_no) return;
         copyText(r.order_no + " 取餐码" + (r.pickup_code || "") + " " + (r.query_token || ""));
       });
+      /* 下单成功弹窗「🧾 查看我的订单」：一键打开订单面板，自动带入刚下的单号+凭证并查单 */
+      function openMyOrders() {
+        var r = state.lastOrder || {};
+        $("successModal").classList.remove("show");
+        $("tipModal").classList.remove("show");
+        togglePanel("orderPanel");
+        if (r.order_no) {
+          $("lkNo").value = r.order_no;
+          $("lkToken").value = r.query_token || "";
+          try { doLookup(r.order_no, r.query_token || ""); } catch (e) {}
+        }
+      }
+      $("okViewOrders").addEventListener("click", openMyOrders);
       document.querySelectorAll("[data-close]").forEach(function (btn) {
         btn.addEventListener("click", function () { togglePanel(btn.getAttribute("data-close")); });
       });
@@ -2302,6 +2775,19 @@
       });
 
       $("submitBtn").addEventListener("click", submitOrder);
+      $("sendOtpBtn").addEventListener("click", sendOtp);
+      $("claimOtp").addEventListener("input", function () {
+        otpGrant = null;
+        paintCart();
+        if (/^[0-9]{6}$/.test(this.value.trim())) verifyOtp(true);
+      });
+      $("claimQq").addEventListener("input", function () {
+        /* 输入时去掉空格，只留数字（对齐参考站清洗逻辑） */
+        var clean = (this.value || "").replace(/\s/g, "");
+        if (clean !== this.value) this.value = clean;
+        otpGrant = null;
+        paintCart();
+      });
       $("okClose").addEventListener("click", closeModal);
       /* 下单成功弹窗里的「随心打赏」：自愿入口，点开赞赏码窗口，可随时 × 关闭 */
       $("okTip").addEventListener("click", function () {
