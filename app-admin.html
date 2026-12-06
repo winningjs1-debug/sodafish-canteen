@@ -352,6 +352,7 @@ textarea.search{resize:vertical;line-height:1.6}
     <button class="tab" type="button" data-tab="music" style="color:var(--brass);font-weight:600">🎵 点播机</button>
     <button class="tab" type="button" data-tab="openpass" style="color:var(--brass);font-weight:600">🔑 开业密码</button>
     <button class="tab" type="button" data-tab="hours" style="color:var(--brass);font-weight:600">🕒 营业时间</button>
+    <button class="tab" type="button" data-tab="stamp" style="color:var(--brass);font-weight:600">🏷️ 打标溯源</button>
     <button class="tab" type="button" data-tab="sync" style="color:var(--brass);font-weight:600">💾 数据同步</button>
   </nav>
 
@@ -387,6 +388,14 @@ textarea.search{resize:vertical;line-height:1.6}
     <div class="card"><b id="kCommentsToday">—</b><span>今日讨论</span></div>
     <div class="card"><b id="kHotBook">—</b><span>最热书目</span></div>
     <div class="card"><b id="kJoiners">—</b><span>参与人数</span></div>
+  </section>
+
+  <section class="cards" id="cardsStamp" hidden>
+    <div class="card"><b id="kStampTotal">—</b><span>累计领取</span></div>
+    <div class="card"><b id="kStampToday">—</b><span>今日领取</span></div>
+    <div class="card"><b id="kStampCodes">—</b><span>不同领取码</span></div>
+    <div class="card"><b id="kStampIps">—</b><span>不同 IP</span></div>
+    <div class="card"><b id="kStampLast" style="font-size:1rem">—</b><span>最近领取</span></div>
   </section>
 
   <div class="bar">
@@ -669,6 +678,44 @@ textarea.search{resize:vertical;line-height:1.6}
       <div class="jk-row" style="margin-top:12px;align-items:flex-start"><span class="jk-lab" style="padding-top:5px">营业时段</span><div style="flex:1"><div id="hoursWins"></div><div class="jk-btns" style="margin-top:8px"><button class="btn" type="button" id="hoursAdd">+ 增加时段</button></div></div></div>
       <div class="jk-btns" style="margin-top:14px"><button class="btn primary" id="hoursSave" type="button">💾 保存营业时间</button><button class="btn" id="hoursReload" type="button">↻ 刷新状态</button><span class="msg-ok" id="hoursMsg"></span></div>
       <div class="hr-status" id="hoursStatus">正在读取营业状态…</div>
+    </div>
+  </div>
+
+  <!-- 打标溯源：一次领取一个编号，留痕可查，杜绝自产二传 -->
+  <div class="panel panel-single" id="panelStamp" hidden>
+    <div class="pub-hero">
+      <div class="pub-title">🏷️ 打标溯源 · 一次领取一个专属编号</div>
+      <p>读者凭<b>单号 + 查询凭证</b>领餐时，服务端会现场生成一个<b>唯一领取编号</b>并留痕：领取码（脱敏）、设备、IP、时间、可见分发戳、哈希。<b>凭证不对或订单不存在一律拒绝发号</b>，杜绝自产；编号会显示在读者领餐页，外传截图可凭编号反查到这一次领取，杜绝二传。</p>
+    </div>
+    <div style="padding:0 18px 18px">
+      <div class="jk-row"><span class="jk-lab">启用打标溯源</span><div class="switch" id="stampSw" title="关闭后读者领餐不再生成编号"></div><span class="note" id="stampSwMsg" style="margin-left:8px"></span></div>
+      <div class="jk-row"><span class="jk-lab">展示可见编号</span><div class="switch" id="stampShowSw" title="开启后读者领餐页展示专属编号与防转提醒"></div><span class="note" style="margin-left:8px;flex:1">建议开启：编号越显眼，读者越不敢外传</span></div>
+      <div class="jk-row"><span class="jk-lab">编号称呼</span><input id="stampLabel" type="text" maxlength="20" placeholder="专属领取编号" style="max-width:220px"><button class="btn sm" id="stampCfgSave" type="button">💾 保存设置</button><span class="msg-ok" id="stampCfgMsg" style="margin-left:8px"></span></div>
+      <div class="jk-btns" style="margin-top:12px;flex-wrap:wrap">
+        <input id="stampQ" type="text" placeholder="搜编号 / 单号 / 领取码 / IP / 设备" style="max-width:320px;flex:1 1 240px">
+        <button class="btn sm primary" id="stampSearch" type="button">🔍 搜索</button>
+        <button class="btn sm" id="stampReload" type="button">↻ 刷新</button>
+        <a class="btn sm" id="stampCsv" href="#">⬇️ 导出 CSV</a>
+        <a class="btn sm" id="stampJson" href="#">⬇️ 导出 JSON</a>
+      </div>
+      <div id="stampAlerts" style="margin:12px 0"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>专属编号 / 可见戳</th><th>单号 / 领取码</th><th>设备 / 浏览器</th><th>IP</th><th>时间</th><th>书目</th><th>哈希</th></tr></thead>
+          <tbody id="stampRows"><tr><td colspan="7" class="empty">读取中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pub-box" style="margin-top:14px">
+        <div class="pub-title">🔎 上传可疑文件，在线溯源</div>
+        <p class="note">读者外传的文件/截图文字里若含专属编号或可见戳，粘贴或上传后即可反查到是哪一次领取（单号、设备、IP、时间）。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <textarea id="stampTraceText" rows="3" placeholder="粘贴可疑文件文字 / 截图 OCR 内容，含编号即可反查" style="flex:1 1 360px;background:#fcf8ee;border:1px solid #dccfb4;border-radius:3px;padding:9px;color:var(--ink);min-width:240px"></textarea>
+          <input type="file" id="stampTraceFile" accept=".txt,.md,.epub" hidden>
+          <button class="btn sm" id="stampTracePick" type="button">选文件</button>
+          <button class="btn sm primary" id="stampTraceBtn" type="button">🔎 溯源</button>
+        </div>
+        <div id="stampTraceResult" style="margin-top:8px"></div>
+      </div>
     </div>
   </div>
 
@@ -1651,8 +1698,8 @@ textarea.search{resize:vertical;line-height:1.6}
   });
 
   /* ---------- 标签页 ---------- */
-  var PANELS = { orders: ["panelOrders", "cardsOrders"], shop: ["panelShop", "cardsShop"], menu: ["panelMenu", "cardsMenu"], notes: ["panelNotes", "cardsNotes"], comments: ["panelComments", "cardsComments"], publish: ["panelPublish", "panelPublish"], music: ["panelMusic", "panelMusic"], openpass: ["panelOpenPass", "panelOpenPass"], hours: ["panelHours", "panelHours"], sync: ["panelSync", "panelSync"] };
-  var PH = { orders: "搜书名 / 署名 / 留言", shop: "搜单号 / 署名 / 留言 / 书名", menu: "搜编号 / 书名 / 备注", notes: "搜书名 / 作者 / 平台 / 简介", comments: "搜昵称 / 内容 / 书名", publish: "搜编号 / 书名 / 备注", music: "", openpass: "", hours: "", sync: "" };
+  var PANELS = { orders: ["panelOrders", "cardsOrders"], shop: ["panelShop", "cardsShop"], menu: ["panelMenu", "cardsMenu"], notes: ["panelNotes", "cardsNotes"], comments: ["panelComments", "cardsComments"], publish: ["panelPublish", "panelPublish"], music: ["panelMusic", "panelMusic"], openpass: ["panelOpenPass", "panelOpenPass"], hours: ["panelHours", "panelHours"], stamp: ["panelStamp", "cardsStamp"], sync: ["panelSync", "panelSync"] };
+  var PH = { orders: "搜书名 / 署名 / 留言", shop: "搜单号 / 署名 / 留言 / 书名", menu: "搜编号 / 书名 / 备注", notes: "搜书名 / 作者 / 平台 / 简介", comments: "搜昵称 / 内容 / 书名", publish: "搜编号 / 书名 / 备注", music: "", openpass: "", hours: "", stamp: "搜编号 / 单号 / 领取码 / IP / 设备", sync: "" };
   function switchTab(tab) {
     state.tab = tab;
     document.querySelectorAll(".tab").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
@@ -2252,6 +2299,133 @@ textarea.search{resize:vertical;line-height:1.6}
       $("noticeMsg").textContent = "保存失败：" + ((err && (err.message || err)) || "网络异常");
     }
   });
+
+  /* ================= 🏷️ 打标溯源 ================= */
+  var stampCfg = {enabled: true, show_stamp: true, label: "专属领取编号"};
+  var stampReady = false;
+  function stampMsg(el, t, ok) {
+    if (!el) return;
+    el.textContent = t || "";
+    if (el.classList) { el.classList.toggle("ok", !!ok); el.classList.toggle("err", false); }
+  }
+  function escS(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+  async function stampLoad() {
+    if (!stampReady) return;
+    var qv = ($("stampQ").value || "").trim();
+    try {
+      var resp = await fetch("/api/stamp/admin?pass=" + encodeURIComponent(ADMIN_PASS) +
+        (qv ? "&q=" + encodeURIComponent(qv) : ""), { cache: "no-store" });
+      var d = await resp.json();
+      if (!d || !d.ok) { $("stampRows").innerHTML = '<tr><td colspan="7" class="empty">' + escS((d && d.error) || "读取失败") + '</td></tr>'; return; }
+      stampCfg = d.config || stampCfg;
+      $("stampSw").classList.toggle("on", !!stampCfg.enabled);
+      $("stampShowSw").classList.toggle("on", !!stampCfg.show_stamp);
+      if (document.activeElement !== $("stampLabel")) $("stampLabel").value = stampCfg.label || "";
+      var s = d.stats || {};
+      $("kStampTotal").textContent = s.total == null ? "—" : s.total;
+      $("kStampToday").textContent = s.today == null ? "—" : s.today;
+      $("kStampCodes").textContent = s.codes == null ? "—" : s.codes;
+      $("kStampIps").textContent = s.ips == null ? "—" : s.ips;
+      $("kStampLast").textContent = s.last || "无";
+      var al = d.alerts || [];
+      $("stampAlerts").innerHTML = al.map(function (a) {
+        var c = a.level === "high" ? "#d0525a" : (a.level === "mid" ? "#b8925a" : "#5cc47c");
+        return '<div style="border:1px solid var(--line);border-left:3px solid ' + c +
+          ';border-radius:4px;padding:7px 11px;margin-bottom:6px;font-size:13px;color:var(--paper)' +
+          ';background:rgba(255,255,255,.035)"><b style="color:' + c + '">' +
+          (a.level === "high" ? "⚠️ 高风险" : (a.level === "mid" ? "⚡ 留意" : "✓ 正常")) +
+          '</b> · ' + escS(a.text) + '</div>';
+      }).join("");
+      var rs = d.records || [];
+      $("stampRows").innerHTML = rs.length ? rs.map(function (r) {
+        return "<tr>" +
+          '<td class="no">' + escS(r.uid) + '<br><span style="color:var(--brass)">' + escS(r.stamp) + "</span></td>" +
+          "<td>" + escS(r.order_no) + "<br><span style='color:var(--soft)'>" + escS(r.token_mask) + "</span></td>" +
+          "<td>" + escS(r.device) + "<br><span style='color:var(--soft)'>" + escS(r.browser) + "</span></td>" +
+          "<td>" + escS(r.ip) + "</td>" +
+          "<td>" + escS(r.ts) + "</td>" +
+          "<td>" + escS((r.books || []).join(" ")) + "</td>" +
+          "<td><span style='font-family:var(--mono);font-size:10px;color:var(--soft)'>" + escS(r.hash) + "</span></td>" +
+          "</tr>";
+      }).join("") : '<tr><td colspan="7" class="empty">还没有领取记录</td></tr>';
+      var base = "/api/stamp/export?pass=" + encodeURIComponent(ADMIN_PASS);
+      $("stampCsv").href = base + "&fmt=csv";
+      $("stampJson").href = base + "&fmt=json";
+    } catch (e) {
+      $("stampRows").innerHTML = '<tr><td colspan="7" class="empty">网络异常，稍后重试</td></tr>';
+    }
+  }
+  function initStamp() {
+    if (stampReady) return;
+    stampReady = true;
+    $("stampSw").addEventListener("click", async function () {
+      var v = !this.classList.contains("on");
+      this.classList.toggle("on", v);
+      try {
+        var resp = await fetch("/api/stamp/config/set", { method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({pass: ADMIN_PASS, enabled: v}) });
+        var d = await resp.json();
+        stampMsg($("stampSwMsg"), d && d.ok ? (v ? "已开启" : "已关闭") : "保存失败", !!(d && d.ok));
+      } catch (e) { stampMsg($("stampSwMsg"), "保存失败", false); }
+    });
+    $("stampShowSw").addEventListener("click", async function () {
+      var v = !this.classList.contains("on");
+      this.classList.toggle("on", v);
+      try {
+        await fetch("/api/stamp/config/set", { method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({pass: ADMIN_PASS, show_stamp: v}) });
+      } catch (e) {}
+    });
+    $("stampCfgSave").addEventListener("click", async function () {
+      try {
+        var resp = await fetch("/api/stamp/config/set", { method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({pass: ADMIN_PASS, label: ($("stampLabel").value || "").trim() || "专属领取编号"}) });
+        var d = await resp.json();
+        stampMsg($("stampCfgMsg"), d && d.ok ? "已保存" : "保存失败", !!(d && d.ok));
+      } catch (e) { stampMsg($("stampCfgMsg"), "保存失败", false); }
+    });
+    $("stampSearch").addEventListener("click", stampLoad);
+    $("stampQ").addEventListener("keydown", function (e) { if (e.key === "Enter") stampLoad(); });
+    $("stampReload").addEventListener("click", stampLoad);
+    $("stampCsv").addEventListener("click", function (e) { e.preventDefault(); window.open(this.href, "_blank"); });
+    $("stampJson").addEventListener("click", function (e) { e.preventDefault(); window.open(this.href, "_blank"); });
+    $("stampTracePick").addEventListener("click", function () { $("stampTraceFile").click(); });
+    $("stampTraceFile").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () { $("stampTraceText").value = String(fr.result || "").slice(0, 200000); stampMsg($("stampTraceResult"), "文件已读入，点「溯源」反查", false); };
+      fr.readAsText(f);
+      this.value = "";
+    });
+    $("stampTraceBtn").addEventListener("click", async function () {
+      var t = ($("stampTraceText").value || "").trim();
+      if (!t) { stampMsg($("stampTraceResult"), "先粘贴含编号的文字或上传文件", false); return; }
+      stampMsg($("stampTraceResult"), "正在反查…", false);
+      try {
+        var resp = await fetch("/api/stamp/trace", { method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({pass: ADMIN_PASS, text: t}) });
+        var d = await resp.json();
+        if (!d || !d.ok) { stampMsg($("stampTraceResult"), (d && d.error) || "反查失败", false); return; }
+        if (!d.count) { stampMsg($("stampTraceResult"), "没找到匹配编号，这份文件可能不是本站发放的", false); return; }
+        $("stampTraceResult").innerHTML = "<b style='color:#d0525a'>命中 " + d.count + " 条领取记录：</b>" + d.hits.map(function (h) {
+          var r = h.record || {};
+          return '<div style="border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin-top:6px;font-size:12px;background:rgba(255,255,255,.04)">' +
+            "命中方式：" + escS(h.matched) + " · 单号 " + escS(r.order_no) + " · 设备 " + escS(r.device) +
+            " · IP " + escS(r.ip) + " · 时间 " + escS(r.ts) + " · 编号 " + escS(r.uid) + "</div>";
+        }).join("");
+      } catch (e) { stampMsg($("stampTraceResult"), "反查失败：" + (e.message || "网络异常"), false); }
+    });
+  }
+  /* 切到打标页时加载 + 定时刷新 */
+  document.querySelector(".tabs").addEventListener("click", function () {
+    setTimeout(function () { if (state.tab === "stamp") { initStamp(); stampLoad(); } }, 0);
+  });
+  setInterval(function () { if (state.tab === "stamp" && stampReady) stampLoad(); }, 8000);
 
   function boot() { load(); setInterval(load, 8000); }
 })();
