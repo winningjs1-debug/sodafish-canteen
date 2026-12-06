@@ -388,6 +388,15 @@
         body.dark-mode .order-status.no { background: rgba(209,91,91,0.2); color: #f09b9b; border-color: rgba(244,194,194,0.2); }
         .my-order-item { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px dashed var(--wrapper-border); font-size: 0.88rem; }
         .copy-link { background: none; border: none; color: #3b6b8c; cursor: pointer; font-size: 0.8rem; text-decoration: underline; padding: 0; font-family: var(--font-body); }
+        /* 打标溯源：专属领取编号 + 防转提醒 */
+        .stamp-box { margin-top: 0.7rem; border: 1px dashed #b9a6c9; border-radius: 8px; padding: 0.7rem 0.85rem; background: rgba(246,241,250,0.75); }
+        .stamp-box .stamp-lab { font-size: 0.78rem; color: #8a7a9c; letter-spacing: 0.05em; }
+        .stamp-box .stamp-code { font-family: var(--font-chinese-title); font-size: 1.15rem; color: #6a5386; letter-spacing: 0.1em; margin: 0.15rem 0 0.3rem; user-select: all; }
+        .stamp-box .stamp-tip { font-size: 0.78rem; color: #8a7a9c; line-height: 1.6; }
+        .stamp-box .stamp-wait { font-size: 0.8rem; color: #9a8aa8; font-style: italic; }
+        body.dark-mode .stamp-box { background: rgba(106,83,134,0.18); border-color: #6a5386; }
+        body.dark-mode .stamp-box .stamp-code { color: #c8b0e0; }
+        body.dark-mode .stamp-box .stamp-lab, body.dark-mode .stamp-box .stamp-tip { color: #a99bbc; }
         .success-box button { margin: 0 0.3rem; }
 
         /* ===== 弹窗 × 关闭 + 按钮排布（沿用原虚线圆按钮风格） ===== */
@@ -2314,10 +2323,47 @@
         } else {
           html += '<div style="color:var(--ink-sub);">这张单子被驳回了，有疑问请在点菜便签/讨论区留言。</div>';
         }
+        /* 打标溯源：已发放时占位，随后异步生成专属领取编号（服务端权威校验） */
+        if (r.status === "已发放" && r.delivery) {
+          html += '<div class="stamp-box" id="lkStampBox"><div class="stamp-wait">正在生成你的专属领取编号…</div></div>';
+        }
         el.innerHTML = html + '</div>';
+        if (r.status === "已发放" && r.delivery) {
+          issueStamp(r.order_no, (window.__lkToken || ""), $("lkStampBox"));
+        }
+      }
+
+      /* 打标溯源：凭单号+凭证向服务端申请唯一领取编号；服务端核对订单后才发号，杜绝自产 */
+      function stampConfig(cb) {
+        fetch("/api/stamp/config", { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { cb(d && d.ok ? d : {enabled: false}); })
+          .catch(function () { cb({enabled: false}); });
+      }
+      async function issueStamp(no, token, box) {
+        if (!box) return;
+        stampConfig(function (cfg) {
+          if (!cfg.enabled) { box.hidden = true; return; }
+          fetch("/api/stamp/claim", {
+            method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+            body: JSON.stringify({ order_no: no, token: token })
+          }).then(function (r) { return r.json(); }).then(function (d) {
+            if (!d || !d.ok) { box.innerHTML = '<div class="stamp-wait">专属编号生成失败，不影响领取，可照常保存网盘链接。</div>'; return; }
+            var lab = d.label || "专属领取编号";
+            var tip = d.show_stamp
+              ? '这一份链接已绑定你的编号。请勿二次转发——外传后可凭这个编号查到领取时间与设备。'
+              : '这份链接已做领取留痕，请勿二次转发。';
+            box.innerHTML = '<div class="stamp-lab">♡ ' + esc(lab) + '</div>' +
+              (d.show_stamp ? '<div class="stamp-code">' + esc(d.stamp) + '</div>' : '') +
+              '<div class="stamp-tip">' + esc(tip) + '</div>';
+          }).catch(function () {
+            box.innerHTML = '<div class="stamp-wait">专属编号暂不可用，不影响领取，可照常保存网盘链接。</div>';
+          });
+        });
       }
 
       async function doLookup(no, token) {
+        window.__lkToken = token;   /* 打标溯源：领餐打标需凭同一查询凭证校验 */
         var r = null;
         try {
           r = unwrap(await cloud.database.rpc("soda_order_lookup", { p_order_no: no, p_token: token }));
