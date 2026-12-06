@@ -438,7 +438,7 @@ textarea.search{resize:vertical;line-height:1.6}
     </div>
     <div class="pub-box" style="margin-bottom:12px">
       <div class="pub-title">🍽 出餐口 · 专属副本领取</div>
-      <p class="note">读者下单时自动按顺序领一个<b>餐牌号</b>（全店唯一、绝不重复）。订单「已发放」后，读者到出餐口把<b>餐牌号填进「领取码」</b>，加上下载密码即可领取带溯源标记的专属副本——谁领的、几点领的都查得到，外传能追人。<b>下载密码请只告诉已发放的读者</b>。</p>
+      <p class="note">读者下单时由服务端自动按顺序发一个<b>餐牌号</b>（Aa001 式样，全店唯一、绝不重复，重报不换号）。订单「已发放」后，读者到出餐口把<b>餐牌号填进「领取码」</b>，加上下载密码即可领取带溯源标记的专属副本——谁领的、几点领的都查得到，外传能追人。<b>下载密码请只告诉已发放的读者</b>。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
         <a class="btn sm primary" id="gateOpen" href="https://book-stamp-trace.app.workbuddy.host/?sharecode=WIBFHVAXWJ" target="_blank" rel="noopener noreferrer">🍽 打开出餐口</a>
         <a class="btn sm" id="gateTool" href="https://book-stamp-trace.app.workbuddy.host/tool?key=4eb92b181829ef64&sharecode=WIBFHVAXWJ" target="_blank" rel="noopener noreferrer">🛠 作者工具台</a>
@@ -721,7 +721,7 @@ textarea.search{resize:vertical;line-height:1.6}
   <a href="index.html">← 回到小食堂</a>
 </div>
 
-<script src="soda-offline-cloud.js"></script>
+<script src="soda-offline-cloud.js?v=20261206g2"></script>
 <script>
   /* sodaSdkLoader: 多 CDN 顺序降级 + 单源超时，避免首屏因 CDN 卡住而长时间空白 */
   (function () {
@@ -1096,7 +1096,7 @@ textarea.search{resize:vertical;line-height:1.6}
       var list = state.shop.filter(function (s) {
         if (state.filter === "today" && !isToday(s.created_at)) return false;
         if (!q) return true;
-        var hay = (s.order_no || "") + " " + (s.pickup_code || "") + " " + (typeof s.plate_no === "number" ? "餐牌号 " + padPlate(s.plate_no) : "") + " " + (s.nickname || "") + " " + (s.reader_note || "") + " " + (Array.isArray(s.book_ids) ? s.book_ids.map(titleOf).join(" ") : "");
+        var hay = (s.order_no || "") + " " + (s.pickup_code || "") + " " + (typeof s.plate_no === "number" ? "餐牌号 Aa" + padPlate(s.plate_no) : "") + " " + (s.nickname || "") + " " + (s.reader_note || "") + " " + (Array.isArray(s.book_ids) ? s.book_ids.map(titleOf).join(" ") : "");
         return hay.toLowerCase().indexOf(q) > -1;
       });
 
@@ -1123,7 +1123,7 @@ textarea.search{resize:vertical;line-height:1.6}
       }
       var who = esc(s.nickname || "匿名") + (s.reader_note ? '<div class="msg">' + esc(s.reader_note) + '</div>' : "");
       return '<tr>' +
-        '<td class="no">' + esc(s.order_no) + (typeof s.plate_no === "number" ? '<div class="dlcell" style="margin-top:3px">🍽 餐牌号 ' + padPlate(s.plate_no) + '</div>' : "") + (s.pickup_code ? '<div class="dlcell" style="margin-top:3px">🎫 ' + esc(s.pickup_code) + '</div>' : "") + '</td>' +
+        '<td class="no">' + esc(s.order_no) + (typeof s.plate_no === "number" ? '<div class="dlcell" style="margin-top:3px">🍽 餐牌号 Aa' + padPlate(s.plate_no) + '</div>' : "") + (s.pickup_code ? '<div class="dlcell" style="margin-top:3px">🎫 ' + esc(s.pickup_code) + '</div>' : "") + '</td>' +
         '<td class="time">' + new Date(s.created_at).toLocaleString("zh-CN", { hour12: false }) + '</td>' +
         '<td class="msg">' + who + '</td>' +
         '<td class="picks">' + picks.map(function (c) { return '<span class="tag">' + esc(c) + ' ' + esc(titleOf(c)) + '</span>'; }).join("") + '</td>' +
