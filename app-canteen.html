@@ -389,14 +389,16 @@
         .my-order-item { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px dashed var(--wrapper-border); font-size: 0.88rem; }
         .copy-link { background: none; border: none; color: #3b6b8c; cursor: pointer; font-size: 0.8rem; text-decoration: underline; padding: 0; font-family: var(--font-body); }
         /* 打标溯源：专属领取编号 + 防转提醒 */
-        .stamp-box { margin-top: 0.7rem; border: 1px dashed #b9a6c9; border-radius: 8px; padding: 0.7rem 0.85rem; background: rgba(246,241,250,0.75); }
-        .stamp-box .stamp-lab { font-size: 0.78rem; color: #8a7a9c; letter-spacing: 0.05em; }
-        .stamp-box .stamp-code { font-family: var(--font-chinese-title); font-size: 1.15rem; color: #6a5386; letter-spacing: 0.1em; margin: 0.15rem 0 0.3rem; user-select: all; }
-        .stamp-box .stamp-tip { font-size: 0.78rem; color: #8a7a9c; line-height: 1.6; }
-        .stamp-box .stamp-wait { font-size: 0.8rem; color: #9a8aa8; font-style: italic; }
-        body.dark-mode .stamp-box { background: rgba(106,83,134,0.18); border-color: #6a5386; }
-        body.dark-mode .stamp-box .stamp-code { color: #c8b0e0; }
-        body.dark-mode .stamp-box .stamp-lab, body.dark-mode .stamp-box .stamp-tip { color: #a99bbc; }
+        /* 出餐口衔接卡片：已发放后展示餐牌号与领取入口 */
+        .gateout-box { margin-top: 0.7rem; border: 1px dashed #9cc4de; border-radius: 8px; padding: 0.7rem 0.85rem; background: rgba(234,244,251,0.8); }
+        .gateout-box .go-lab { font-size: 0.78rem; color: #3b6b8c; letter-spacing: 0.05em; }
+        .gateout-box .go-no { font-family: var(--font-chinese-title); font-size: 1.18rem; color: #2e5a7c; letter-spacing: 0.08em; margin: 0.12rem 0 0.3rem; user-select: all; }
+        .gateout-box .go-btn { display: inline-block; background: #8fbcd9; color: #fff; border-radius: 999px; padding: 0.28rem 0.95rem; font-size: 0.82rem; text-decoration: none; margin-top: 0.25rem; }
+        .gateout-box .go-btn:hover { background: #7aaccc; }
+        .gateout-box .go-tip { font-size: 0.76rem; color: var(--ink-sub); line-height: 1.65; margin-top: 0.35rem; }
+        body.dark-mode .gateout-box { background: rgba(107,157,192,0.16); border-color: #6b9dc0; }
+        body.dark-mode .gateout-box .go-no { color: #bfe0f2; }
+        body.dark-mode .gateout-box .go-lab, body.dark-mode .gateout-box .go-tip { color: #a9c6d8; }
         .success-box button { margin: 0 0.3rem; }
 
         /* ===== 弹窗 × 关闭 + 按钮排布（沿用原虚线圆按钮风格） ===== */
@@ -417,6 +419,8 @@
         .ok-guide-step span { font-size: 0.8rem; color: var(--ink-sub); line-height: 1.6; }
         .ok-sync { font-size: 0.8rem; color: #3f8a5e; background: rgba(171,202,178,0.22); border-radius: 16px; padding: 0.3rem 0.8rem; margin-bottom: 0.4rem; }
         .ok-sync.pending { color: var(--ink-sub); background: rgba(168,177,190,0.15); }
+        .ok-plate { font-size: 0.8rem; color: #2e5a7c; background: rgba(159,196,222,0.24); border-radius: 16px; padding: 0.3rem 0.8rem; margin-bottom: 0.4rem; }
+        .ok-plate b { font-family: var(--font-chinese-title); letter-spacing: 0.08em; font-size: 1.02rem; }
         body.dark-mode .ok-tip-btn { background: rgba(220,193,151,0.22); }
 
         /* ===== 多端自适应：按钮不压缩变形 ===== */
@@ -1242,6 +1246,7 @@
               <div class="ok-guide-step"><i>2</i><div><b>领网盘链接</b><br><span>「🧾 我的订单」填单号 <b class="mono" id="okNo2" style="font-family:'Space Mono',monospace;">SF-0000</b> + 凭证 <b class="mono" id="okToken" style="font-family:'Space Mono',monospace;">--------</b></span></div></div>
               <div class="ok-guide-step"><i>3</i><div><b>赞赏备注</b><br><span>扫码打赏时备注写单号 <b class="mono" id="okNo3" style="font-family:'Space Mono',monospace;">SF-0000</b>，不赏也没关系 ♡</span></div></div>
             </div>
+            <div class="ok-plate" id="okPlate" hidden>🍽 你的餐牌号：<b id="okPlateNo">···</b>（店主发放后，到出餐口把它填进「领取码」领专属副本）</div>
             <div class="ok-sync" id="okSync">✅ 已同步到店主后台，可随时查进度</div>
             <div class="ok-btn-row">
                 <button type="button" id="okCopy">复制全部信息</button>
@@ -2147,11 +2152,18 @@
             nickname: ($("nick").value || "").trim().slice(0, 16) || null,
             reader_note: ($("msg").value || "").trim().slice(0, 80) || null,
             qq: myRec.qq, created_at: myRec.created_at
-          }).then(function (ok) {
-            reportOk = ok;
-            var sync = $("okSync");
+          }).then(function (d) {
+            reportOk = !!d;
+            var sync = $("okSync"), pl = $("okPlate");
             if (!sync) return;
-            if (ok) {
+            if (d && d.plate_no != null) {
+              sync.textContent = "✅ 已同步到店主后台，可随时查进度";
+              sync.classList.remove("pending");
+              if (pl) { pl.hidden = false; $("okPlateNo").textContent = "No." + padPlate(d.plate_no); }
+              myRec.plate_no = d.plate_no;
+              if (state.lastOrder && state.lastOrder.order_no === myRec.order_no) state.lastOrder.plate_no = d.plate_no;
+              saveMyOrder(myRec);
+            } else if (d) {
               sync.textContent = "✅ 已同步到店主后台，可随时查进度";
               sync.classList.remove("pending");
             } else {
@@ -2171,6 +2183,8 @@
           $("okToken").textContent = r.query_token;
           var sync0 = $("okSync");
           if (sync0) { sync0.textContent = "⏳ 正在同步到店主后台…"; sync0.classList.add("pending"); }
+          var pl0 = $("okPlate");
+          if (pl0) pl0.hidden = true;   /* 新一单的餐牌号等上报回来再显示 */
           $("msg").value = "";
           state.cart = [];
           state.sending = false;
@@ -2199,6 +2213,15 @@
         var digits = String(no || "").replace(/\D/g, "");
         return digits.length >= 4 ? digits.slice(-4) : (digits || "").padStart(4, "0").slice(-4);
       }
+      /* ---------- 出餐口衔接 ----------
+         读者下单后由服务端按下单顺序发一个全店唯一的「餐牌号」；
+         订单发放后，读者到出餐口把这个号填进「领取码」，加下载密码领专属副本。 */
+      var GATE_URL = "https://book-stamp-trace.app.workbuddy.host/?sharecode=WIBFHVAXWJ";
+      function padPlate(n) {
+        var s = String(n == null ? "" : n).replace(/\D/g, "");
+        while (s.length < 3) s = "0" + s;
+        return s || "";
+      }
       /* 待补报队列：上报失败的单子先存本机，联网后自动补报，避免店主后台漏单 */
       var PENDING_KEY = "sodaPendingReport";
       function pendingReports() {
@@ -2219,20 +2242,20 @@
           return r.json();
         }).then(function (d) {
           if (!d || !d.ok) throw new Error((d && d.error) || "上报失败");
-          return true;
+          return d;   /* 服务端入账后返回餐牌号 plate_no */
         });
       }
-      /* 上报共享账本：成功返回 true；失败入队并提示，之后由 flushPendingReports 补报 */
+      /* 上报共享账本：成功返回 {plate_no,...}；失败入队并提示，之后由 flushPendingReports 补报 */
       function reportSharedOrder(o) {
-        return postSharedOrder(o).then(function () {
+        return postSharedOrder(o).then(function (d) {
           var arr = pendingReports().filter(function (x) { return x && x.order_no !== o.order_no; });
           savePendingReports(arr);
-          return true;
+          return d;
         }).catch(function () {
           var arr = pendingReports().filter(function (x) { return x && x.order_no !== o.order_no; });
           arr.unshift(o);
           savePendingReports(arr);
-          return false;
+          return null;
         });
       }
       /* 补报：页面加载、心跳重连、回到前台时各触发一次；成功即从队列移除 */
@@ -2257,6 +2280,7 @@
         if (!o || !o.order_no) return;
         var arr = myOrders().filter(function (x) { return x.order_no !== o.order_no; });
         arr.unshift({ order_no: o.order_no, query_token: o.query_token || "", pickup_code: o.pickup_code || "",
+          plate_no: (typeof o.plate_no === "number" ? o.plate_no : undefined),
           total_cents: o.total_cents || 0, item_count: o.item_count || 1, qq: "",
           created_at: o.created_at || new Date().toISOString(), status: o.status, delivery: o.delivery });
         try { localStorage.setItem("sodaMyOrders", JSON.stringify(arr.slice(0, 30))); } catch (e) {}
@@ -2284,7 +2308,7 @@
           return;
         }
         el.innerHTML = arr.map(function (o, i) {
-          return '<div class="my-order-item"><span><b>' + esc(o.order_no) + '</b>' + (o.pickup_code ? ' · 🎫 ' + esc(o.pickup_code) : '') + ' · ' + (o.item_count || 1) + ' 道</span>' +
+          return '<div class="my-order-item"><span><b>' + esc(o.order_no) + '</b>' + (o.pickup_code ? ' · 🎫 ' + esc(o.pickup_code) : '') + (o.plate_no != null ? ' · 🍽 ' + esc(padPlate(o.plate_no)) : '') + ' · ' + (o.item_count || 1) + ' 道</span>' +
             '<button class="copy-link" type="button" data-quick="' + i + '">查状态</button></div>';
         }).join("");
       }
@@ -2323,47 +2347,29 @@
         } else {
           html += '<div style="color:var(--ink-sub);">这张单子被驳回了，有疑问请在点菜便签/讨论区留言。</div>';
         }
-        /* 打标溯源：已发放时占位，随后异步生成专属领取编号（服务端权威校验） */
+        /* 出餐口衔接：已发放时展示餐牌号与领取入口（无餐牌号则只给入口） */
         if (r.status === "已发放" && r.delivery) {
-          html += '<div class="stamp-box" id="lkStampBox"><div class="stamp-wait">正在生成你的专属领取编号…</div></div>';
+          html += '<div class="gateout-box" id="lkGateBox"></div>';
         }
         el.innerHTML = html + '</div>';
         if (r.status === "已发放" && r.delivery) {
-          issueStamp(r.order_no, (window.__lkToken || ""), $("lkStampBox"));
+          paintGateBox(r, $("lkGateBox"));
         }
       }
 
-      /* 打标溯源：凭单号+凭证向服务端申请唯一领取编号；服务端核对订单后才发号，杜绝自产 */
-      function stampConfig(cb) {
-        fetch("/api/stamp/config", { cache: "no-store" })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { cb(d && d.ok ? d : {enabled: false}); })
-          .catch(function () { cb({enabled: false}); });
-      }
-      async function issueStamp(no, token, box) {
+      /* 出餐口卡片：餐牌号即领取码，下载密码由店主单独告知 */
+      function paintGateBox(r, box) {
         if (!box) return;
-        stampConfig(function (cfg) {
-          if (!cfg.enabled) { box.hidden = true; return; }
-          fetch("/api/stamp/claim", {
-            method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
-            body: JSON.stringify({ order_no: no, token: token })
-          }).then(function (r) { return r.json(); }).then(function (d) {
-            if (!d || !d.ok) { box.innerHTML = '<div class="stamp-wait">专属编号生成失败，不影响领取，可照常保存网盘链接。</div>'; return; }
-            var lab = d.label || "专属领取编号";
-            var tip = d.show_stamp
-              ? '这一份链接已绑定你的编号。请勿二次转发——外传后可凭这个编号查到领取时间与设备。'
-              : '这份链接已做领取留痕，请勿二次转发。';
-            box.innerHTML = '<div class="stamp-lab">♡ ' + esc(lab) + '</div>' +
-              (d.show_stamp ? '<div class="stamp-code">' + esc(d.stamp) + '</div>' : '') +
-              '<div class="stamp-tip">' + esc(tip) + '</div>';
-          }).catch(function () {
-            box.innerHTML = '<div class="stamp-wait">专属编号暂不可用，不影响领取，可照常保存网盘链接。</div>';
-          });
-        });
+        var no = (r && typeof r.plate_no === "number") ? padPlate(r.plate_no) : "";
+        var codeLine = no
+          ? '<div class="go-lab">♡ 你的餐牌号 · 出餐口领取码</div><div class="go-no">No.' + no + '</div>'
+          : '<div class="go-lab">♡ 出餐口 · 专属副本领取</div>';
+        box.innerHTML = codeLine +
+          '<a class="go-btn" href="' + GATE_URL + '" target="_blank" rel="noopener noreferrer">🍽 前往出餐口领取</a>' +
+          '<div class="go-tip">在出餐口把' + (no ? '餐牌号 <b>No.' + no + '</b> 填进「领取码」' : '单号或昵称填进「领取码」') + '，再加店主给的下载密码即可领取专属副本。<br>每一份都是唯一副本，请勿二次转发——外传可凭领取记录追到。</div>';
       }
 
       async function doLookup(no, token) {
-        window.__lkToken = token;   /* 打标溯源：领餐打标需凭同一查询凭证校验 */
         var r = null;
         try {
           r = unwrap(await cloud.database.rpc("soda_order_lookup", { p_order_no: no, p_token: token }));
@@ -2376,6 +2382,17 @@
             if (d && d.ok && d.order) {
               if (!r || (r.status !== "已发放" && d.order.status === "已发放")) r = d.order;
               rememberSharedOrder(d.order);
+            }
+          } catch (e) {}
+        }
+        /* 餐牌号只存在服务端共享账本：云端查到发放结果但没带号时，再问一次服务端补齐 */
+        if (r && r.status === "已发放" && r.plate_no == null) {
+          try {
+            var resp2 = await fetch("/api/orders/lookup?no=" + encodeURIComponent(no) + "&token=" + encodeURIComponent(token), { cache: "no-store" });
+            var d2 = await resp2.json();
+            if (d2 && d2.ok && d2.order && d2.order.plate_no != null) {
+              r.plate_no = d2.order.plate_no;
+              rememberSharedOrder(d2.order);
             }
           } catch (e) {}
         }
@@ -2880,7 +2897,7 @@
       $("okCopy").addEventListener("click", function () {
         var r = state.lastOrder || {};
         if (!r.order_no) return;
-        copyText(r.order_no + " 取餐码" + (r.pickup_code || "") + " " + (r.query_token || ""));
+        copyText(r.order_no + " 取餐码" + (r.pickup_code || "") + (r.plate_no != null ? " 餐牌号No." + padPlate(r.plate_no) : "") + " " + (r.query_token || ""));
       });
       /* 下单成功弹窗「🧾 查看我的订单」：一键打开订单面板，自动带入刚下的单号+凭证并查单 */
       function openMyOrders() {
