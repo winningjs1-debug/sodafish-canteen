@@ -24,7 +24,7 @@
   </script>
 <!-- sodaStorageShim -->
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SodaFish 小食堂 · 复古车票风</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
     <!-- 字体美化：本地字库优先（断网可用），Google Fonts 作为线上兜底，两边字体保持统一 -->
@@ -905,6 +905,9 @@
         .og-sub { font-size: 0.85rem; color: var(--ink-sub); margin-bottom: 1.3rem; }
         .og-pass-wrap { position: relative; width: 100%; }
         .og-input { width: 100%; font-family: var(--font-body); font-size: 1.05rem; text-align: center; letter-spacing: 2px; color: var(--ink-main); background: transparent; border: none; border-bottom: 1px dashed var(--ink-sub); padding: 0.55rem 2.4rem; outline: none; }
+        /* 口令遮蔽：用 CSS 打点而非 type=password，否则手机输入法只给英文键盘、无法输中文口令 */
+        #openPassInput { -webkit-text-security: disc; }
+        #openPassInput.og-plain { -webkit-text-security: none; }
         .og-eye { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: none; background: transparent; color: var(--ink-sub); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; transition: color 0.2s; }
         .og-eye:hover { color: var(--primary); }
         .og-eye svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -1345,7 +1348,7 @@
         <div class="og-sub" id="openGateSub">小鱼小食堂 · 请输入今日口令进店 ♡</div>
         <div class="og-hours" id="openHoursInfo"></div>
         <div class="og-pass-wrap">
-          <input class="og-input" id="openPassInput" type="password" inputmode="text" lang="zh-CN" maxlength="40" placeholder="今日口令" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+          <input class="og-input" id="openPassInput" type="text" inputmode="text" lang="zh-CN" maxlength="40" placeholder="今日口令" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
           <button class="og-eye" id="openPassEye" type="button" aria-label="显示口令" title="显示口令">
             <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
             <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6c2.4 0 4.4.9 6 2.2M22 12s-3.6 6-10 6c-2.4 0-4.4-.9-6-2.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>
@@ -2624,16 +2627,24 @@
         }
       }
       $("openPassBtn").addEventListener("click", submitOpenPass);
-      /* 眼睛按钮：点一下显示明码，再点一下隐藏；只切 type，不动输入法属性 */
+      /* 眼睛按钮：点一下显示明码，再点一下隐藏；切 CSS 遮蔽类而非 type（保证中文键盘正常），
+         不支持 -webkit-text-security 的老浏览器自动回退为 type=password（退化为英文键盘）。 */
       (function () {
         var eye = $("openPassEye"), inp = $("openPassInput");
         if (!eye || !inp) return;
-        eye.addEventListener("click", function () {
-          var show = inp.type === "password";
-          inp.type = show ? "text" : "password";
+        var secOK = false;
+        try { secOK = window.CSS && CSS.supports && CSS.supports("-webkit-text-security", "disc"); } catch (e) {}
+        if (!secOK) inp.type = "password";  /* 老浏览器回退 */
+        function paint(show) {
+          inp.classList.toggle("og-plain", show);
+          if (!secOK) inp.type = show ? "text" : "password";
           eye.classList.toggle("is-shown", show);
           eye.setAttribute("aria-label", show ? "隐藏口令" : "显示口令");
           eye.setAttribute("title", show ? "隐藏口令" : "显示口令");
+        }
+        eye.addEventListener("click", function () {
+          var show = secOK ? !inp.classList.contains("og-plain") : inp.type === "password";
+          paint(show);
           try { inp.focus(); } catch (e) {}
         });
       })();
