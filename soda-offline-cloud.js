@@ -31,7 +31,7 @@
      其余书统一置为「未上架 / 暂不开放领餐」。只在首次遇到该版本时应用一次；
      之后店主在后台菜单管理里改的状态、在架开关都会保留，不会被反复覆盖。
      公告 / 二维码 / BGM / 网盘链接 / 订单 / 简介一律不动。 */
-  var ORDER_GATE_VERSION = "v2-20261206-only-b0105";
+  var ORDER_GATE_VERSION = "v1-20261128-only-b0105";
   function applyOrderGate(d) {
     if (!d || !Array.isArray(d.books)) return;
     if (d.order_gate_version === ORDER_GATE_VERSION) return;
@@ -354,12 +354,13 @@
         var b = (d.books || []).filter(function (x) { return x.code === c; })[0] || {};
         total += Number(b.price_cents) || 300;
       });
+      var no = orderNo();
       var o = {
-        id: Date.now(), order_no: orderNo(), query_token: token(8),
+        id: Date.now(), order_no: no, query_token: token(8),
         book_ids: codes.slice(), item_count: codes.length, total_cents: total,
         nickname: p.p_nick || null, reader_note: p.p_note || null,
         status: "待核对", delivery: null, created_at: nowISO(),
-        pickup_code: (String(o.order_no).replace(/\D/g, "").slice(-4) || "0000")
+        pickup_code: (String(no).replace(/\D/g, "").slice(-4) || "0000")
       };
       d.orders = d.orders || []; d.orders.unshift(o); write(d);
       return { order_no: o.order_no, query_token: o.query_token, pickup_code: o.pickup_code,
