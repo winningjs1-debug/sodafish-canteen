@@ -417,6 +417,12 @@
         .ok-guide-step:nth-child(3) i { background: #8fae95; }
         .ok-guide-step b { font-size: 0.9rem; font-weight: 600; }
         .ok-guide-step span { font-size: 0.8rem; color: var(--ink-sub); line-height: 1.6; }
+        /* 唯一领餐方式：餐牌号步骤（沿用编号步骤排版，整块淡蓝突出 + 大号餐牌号） */
+        .ok-step-plate { background: rgba(159,196,222,0.22); border: 1.5px dashed #9cc4de; border-radius: 12px; padding: 0.6rem 0.7rem !important; }
+        .ok-step-plate i { background: #5b87b3 !important; }
+        .ok-plate-big { font-family: var(--font-chinese-title); font-size: 1.35rem; letter-spacing: 0.1em; color: #2e5a7c; }
+        body.dark-mode .ok-step-plate { background: rgba(107,157,192,0.16); border-color: #6b9dc0; }
+        body.dark-mode .ok-plate-big { color: #bfe0f2; }
         .ok-sync { font-size: 0.8rem; color: #3f8a5e; background: rgba(171,202,178,0.22); border-radius: 16px; padding: 0.3rem 0.8rem; margin-bottom: 0.4rem; }
         .ok-sync.pending { color: var(--ink-sub); background: rgba(168,177,190,0.15); }
         .ok-plate { font-size: 0.8rem; color: #2e5a7c; background: rgba(159,196,222,0.24); border-radius: 16px; padding: 0.3rem 0.8rem; margin-bottom: 0.4rem; }
@@ -1250,11 +1256,8 @@
             <h3>单子送到后厨啦！</h3>
             <p class="slip-no" id="okNo">SF-0000 · 1 道</p>
             <div class="ok-guide">
-              <div class="ok-guide-step"><i>1</i><div><b>查进度</b><br><span>页面顶部「🎫 取餐码查询」输入取餐码 <b class="mono" id="okPickup" style="font-family:'Space Mono',monospace;color:#d15b5b;font-size:1.1rem;letter-spacing:2px;">····</b></span></div></div>
-              <div class="ok-guide-step"><i>2</i><div><b>领网盘链接</b><br><span>「🧾 我的订单」填单号 <b class="mono" id="okNo2" style="font-family:'Space Mono',monospace;">SF-0000</b> + 凭证 <b class="mono" id="okToken" style="font-family:'Space Mono',monospace;">--------</b></span></div></div>
-              <div class="ok-guide-step"><i>3</i><div><b>赞赏备注</b><br><span>扫码打赏时备注写单号 <b class="mono" id="okNo3" style="font-family:'Space Mono',monospace;">SF-0000</b>，不赏也没关系 ♡</span></div></div>
+              <div class="ok-guide-step ok-step-plate"><i>1</i><div><b>餐牌号领餐</b><br><span>你的餐牌号 <b class="ok-plate-big" id="okPlateNo">···</b><a class="ok-fish" id="okFishLink" href="https://book-stamp-trace.app.workbuddy.host/?sharecode=WIBFHVAXWJ" target="_blank" rel="noopener noreferrer" title="点小鱼去出餐口领取专属副本">🐟</a> <span class="ok-fish-tip">点小鱼去出餐口</span><br>店主发放后，在出餐口把这个号填进「领取码」，领专属副本 ♡</span></div></div>
             </div>
-            <div class="ok-plate" id="okPlate" hidden>🍽 你的餐牌号：<b id="okPlateNo">···</b><a class="ok-fish" id="okFishLink" href="https://book-stamp-trace.app.workbuddy.host/?sharecode=WIBFHVAXWJ" target="_blank" rel="noopener noreferrer" title="点小鱼去出餐口领取专属副本">🐟</a><span class="ok-fish-tip">← 点小鱼去出餐口</span>（店主发放后，在出餐口把它填进「领取码」领专属副本）</div>
             <div class="ok-sync" id="okSync">✅ 已同步到店主后台，可随时查进度</div>
             <div class="ok-btn-row">
                 <button type="button" id="okCopy">复制全部信息</button>
@@ -2162,12 +2165,12 @@
             qq: myRec.qq, created_at: myRec.created_at
           }).then(function (d) {
             reportOk = !!d;
-            var sync = $("okSync"), pl = $("okPlate");
+            var sync = $("okSync"), pl = $("okPlateNo");
             if (!sync) return;
             if (d && d.plate_no != null) {
               sync.textContent = "✅ 已同步到店主后台，可随时查进度";
               sync.classList.remove("pending");
-              if (pl) { pl.hidden = false; $("okPlateNo").textContent = plateLabel(d.plate_no) || "···"; }
+              if (pl) pl.textContent = plateLabel(d.plate_no) || "···";
               myRec.plate_no = d.plate_no;
               if (state.lastOrder && state.lastOrder.order_no === myRec.order_no) state.lastOrder.plate_no = d.plate_no;
               saveMyOrder(myRec);
@@ -2185,14 +2188,11 @@
           gateMsg("领取码已使用，下次下单请重新发送到 QQ 邮箱。");
           state.lastOrder = r;
           $("okNo").textContent = r.order_no + " · " + r.item_count + " 道";
-          $("okNo2").textContent = r.order_no;
-          $("okNo3").textContent = r.order_no;
-          $("okPickup").textContent = r.pickup_code || "····";
-          $("okToken").textContent = r.query_token;
+          /* 弹窗只保留餐牌号一种领餐方式，不再展示取餐码/凭证/赞赏备注 */
           var sync0 = $("okSync");
           if (sync0) { sync0.textContent = "⏳ 正在同步到店主后台…"; sync0.classList.add("pending"); }
-          var pl0 = $("okPlate");
-          if (pl0) pl0.hidden = true;   /* 新一单的餐牌号等上报回来再显示 */
+          var pl0 = $("okPlateNo");
+          if (pl0) pl0.textContent = "···";   /* 新一单的餐牌号等上报回来再显示 */
           $("msg").value = "";
           state.cart = [];
           state.sending = false;
