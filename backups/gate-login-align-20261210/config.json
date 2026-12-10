@@ -1,0 +1,24 @@
+{
+  "admin_token": "4eb92b181829ef64",
+  "tool_password": "nanafish",
+  "download_password": "sodayu",
+  "portal_title": "Soda出餐口",
+  "source": "source.epub",
+  "source_name": "不想了 1.0 （Reeden版）",
+  "author": "SodaFish & 花卷",
+  "label": "sodayu",
+  "every": 2,
+  "signature": true,
+  "max_upload_mb": 300,
+  "risk_ref_spread": 3,
+  "risk_ip_multi": 3,
+  "risk_burst_count": 5,
+  "risk_burst_minutes": 30,
+  "risk_max_strikes": 2,
+  "guard_every": 1,
+  "guard_beacon": true,
+  "canteen_admin_pass": "nanafish",
+  "canteen_book_codes": [
+    "B0102"
+  ]
+}
