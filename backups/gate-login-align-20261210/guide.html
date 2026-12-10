@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>食客领餐指南 · SodaFish 小食堂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Ma+Shan+Zheng&family=Klee+One:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef5fb; --paper:#fffdfa; --ink:#4f6377; --sub:#8496a7;
+  --blue:#7ba1cc; --blue-deep:#4f7aab; --blue-bg:#e8f1fa; --blue-line:#cddcec;
+  --purple:#9d84c2; --purple-deep:#6e5591; --purple-bg:#f2edf9; --purple-line:#ddd0ee;
+  --orange:#d99a4e; --orange-deep:#a8711f; --orange-bg:#fdf3e2; --orange-line:#ecd4a8;
+  --green:#7fae8d; --green-deep:#3f7a52; --green-bg:#ecf6ee; --green-line:#d4e7d9;
+  --red:#d78a8a; --red-deep:#a84444; --red-bg:#fdefee; --red-line:#f0d2d1;
+  --cn:'Ma Shan Zheng','Kaiti SC','KaiTi',cursive;
+  --body:'Klee One','KaiTi',serif;
+  --en:'Great Vibes',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--body); color:var(--ink); line-height:1.75;
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 8% 4%,rgba(140,180,220,.20),transparent 26%),
+    radial-gradient(circle at 92% 10%,rgba(190,215,238,.24),transparent 24%),
+    radial-gradient(circle at 12% 55%,rgba(200,220,240,.14),transparent 22%),
+    radial-gradient(circle at 88% 85%,rgba(168,200,228,.18),transparent 25%);
+  padding:20px 14px 46px;
+}
+.wrap{max-width:780px;margin:0 auto}
+
+/* ===== 头部 ===== */
+.hd{position:relative;text-align:center;padding:14px 8px 16px}
+.hd .bubble{
+  position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+  width:min(560px,96%);height:150px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(160,200,235,.30),rgba(160,200,235,0) 70%);
+  pointer-events:none;
+}
+.hd .fishline{font-size:1.35rem;letter-spacing:14px;opacity:.9}
+.hd .en{font-family:var(--en);font-size:2.1rem;color:var(--blue);line-height:1;margin-top:2px}
+.hd h1{
+  font-family:var(--cn);font-weight:400;font-size:2.7rem;letter-spacing:4px;color:#48607a;
+  margin:.08em 0 .05em;
+  text-shadow:0 2px 0 rgba(255,255,255,.9),0 6px 14px rgba(90,130,175,.18);
+}
+.hd h1 .fish{display:inline-block;font-size:2.2rem;transform:translateY(-4px)}
+.hd .sub{font-size:1.05rem;color:var(--sub)}
+.hd .sub b{color:var(--orange-deep);border-bottom:2px dotted var(--orange);padding-bottom:1px}
+
+/* ===== 最要紧横幅 ===== */
+.must{
+  margin:10px 0 18px;background:linear-gradient(100deg,var(--red-bg),#fdeaea 60%,var(--orange-bg));
+  border:2.2px solid var(--red);border-radius:16px;padding:12px 16px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 6px 16px rgba(190,110,110,.14);
+}
+.must .mic{flex:none;font-size:1.9rem;filter:drop-shadow(0 2px 3px rgba(190,110,110,.3))}
+.must .mtxt b{display:block;font-family:var(--cn);font-weight:400;font-size:1.34rem;color:var(--red-deep);line-height:1.35}
+.must .mtxt span{font-size:.86rem;color:var(--red-deep);opacity:.85}
+
+/* ===== 四把钥匙 ===== */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:0 0 18px}
+.mem .m{position:relative;border-radius:18px;padding:14px 8px 11px;text-align:center;border:2px solid;overflow:hidden}
+.mem .m::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.75),transparent 65%);pointer-events:none}
+.mem .m .ic{
+  font-size:1.9rem;line-height:1.25;display:inline-flex;width:52px;height:52px;
+  align-items:center;justify-content:center;border-radius:50%;background:#fff;
+  box-shadow:0 3px 8px rgba(80,110,150,.15);margin-bottom:4px;
+}
+.mem .m b{font-family:var(--cn);font-weight:400;font-size:1.28rem;display:block;line-height:1.3}
+.mem .m span{font-size:.74rem;opacity:.9;display:block;margin-top:2px}
+.mem .m .tag{
+  position:absolute;top:8px;right:8px;font-size:.6rem;font-weight:700;color:#fff;
+  border-radius:10px;padding:1px 7px;letter-spacing:1px;
+}
+.mem .m1{background:linear-gradient(160deg,var(--purple-bg),#faf6fd);border-color:var(--purple);color:var(--purple-deep)}
+.mem .m1 .tag{background:var(--purple)}
+.mem .m2{background:linear-gradient(160deg,var(--orange-bg),#fffbf3);border-color:var(--orange);color:var(--orange-deep)}
+.mem .m2 .tag{background:var(--orange)}
+.mem .m3{background:linear-gradient(160deg,var(--green-bg),#f6fbf7);border-color:var(--green);color:var(--green-deep)}
+.mem .m3 .tag{background:var(--green)}
+.mem .m4{background:linear-gradient(160deg,var(--blue-bg),#f7fbff);border-color:var(--blue);color:var(--blue-deep)}
+.mem .m4 .tag{background:var(--blue)}
+
+/* ===== 两端一体 ===== */
+.bridge{
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  margin:0 0 22px;padding:12px 10px;border-radius:16px;
+  background:linear-gradient(100deg,rgba(255,255,255,.75),rgba(232,241,250,.85),rgba(255,255,255,.75));
+  border:1.6px dashed var(--blue-line);
+}
+.bridge .b{background:#fff;border:1.6px solid var(--blue-line);border-radius:13px;padding:6px 14px;font-size:.82rem;text-align:center;box-shadow:0 3px 8px rgba(85,120,160,.07)}
+.bridge .b b{display:block;font-family:var(--cn);font-weight:400;font-size:1.12rem;color:#48607a;line-height:1.25}
+.bridge .b span{color:var(--sub);font-size:.72rem}
+.bridge .arrow{font-size:1rem;color:var(--blue);letter-spacing:0;white-space:nowrap}
+
+/* ===== 步骤时间线 ===== */
+.line{position:relative}
+.line::before{
+  content:'';position:absolute;left:calc(16px + 22px);top:26px;bottom:30px;width:0;
+  border-left:2.5px dashed rgba(123,161,204,.45);
+}
+.step{
+  position:relative;background:var(--paper);border-radius:18px;
+  padding:15px 18px 15px 84px;margin-bottom:14px;
+  box-shadow:0 6px 16px rgba(85,120,160,.08);
+  border:1.6px solid rgba(205,220,236,.7);border-left:8px solid var(--blue);
+}
+.step .ic{
+  position:absolute;left:14px;top:14px;width:50px;height:50px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.65rem;
+  background:var(--blue-bg);border:2px solid var(--blue);z-index:2;
+  box-shadow:0 0 0 5px var(--bg);
+}
+.step .no{
+  position:absolute;left:54px;top:-10px;width:24px;height:24px;border-radius:50%;
+  background:var(--blue);color:#fff;font-size:.82rem;font-weight:700;z-index:3;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(85,120,160,.35);
+}
+.step h3{font-family:var(--cn);font-weight:400;font-size:1.45rem;color:#485e74;line-height:1.3}
+.step p{font-size:.97rem;margin-top:4px}
+.step .big{font-size:1.1rem;font-weight:700}
+.nw{white-space:nowrap}
+.step .dim{font-size:.84rem;color:var(--sub);margin-top:4px}
+.act{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;border-radius:9px;padding:1px 9px;margin-right:6px;letter-spacing:1px;vertical-align:.1em}
+.act.do{background:var(--blue)}
+.act.see{background:var(--green)}
+
+/* 每步专属色 */
+.s1{border-left-color:var(--purple)} .s1 .ic{background:var(--purple-bg);border-color:var(--purple)} .s1 .no{background:var(--purple)} .s1 .big{color:var(--purple-deep)} .s1 .act.do{background:var(--purple)}
+.s2{border-left-color:var(--blue)} .s2 .big{color:var(--blue-deep)}
+.s3{border-left-color:var(--purple)} .s3 .ic{background:var(--purple-bg);border-color:var(--purple)} .s3 .no{background:var(--purple)} .s3 .big{color:var(--purple-deep)} .s3 .act.do{background:var(--purple)}
+.s5{border-left-color:var(--blue)} .s5 .big{color:var(--blue-deep)}
+.s6{border-left-color:var(--purple)} .s6 .ic{background:var(--purple-bg);border-color:var(--purple)} .s6 .no{background:var(--purple)} .s6 .big{color:var(--purple-deep)} .s6 .act.do{background:var(--purple)}
+
+/* 第4步：最关键 */
+.s4{
+  border:2.4px solid var(--orange);border-left:10px solid var(--orange);
+  background:linear-gradient(165deg,var(--orange-bg),#fffcf5 70%);
+  box-shadow:0 10px 24px rgba(200,140,60,.20);
+  padding-top:18px;padding-bottom:16px;
+}
+.s4 .ic{background:#fff;border-color:var(--orange);width:54px;height:54px;left:12px}
+.s4 .no{background:var(--orange);width:26px;height:26px;left:56px;font-size:.9rem}
+.s4 h3{color:var(--orange-deep);font-size:1.55rem}
+.s4 .big{color:var(--orange-deep);font-size:1.2rem}
+.ribbon{
+  position:absolute;top:-13px;right:16px;color:#fff;font-size:.78rem;font-weight:700;
+  background:linear-gradient(100deg,#e08a3c,var(--orange-deep));border-radius:14px;
+  padding:3px 16px;letter-spacing:2px;box-shadow:0 3px 8px rgba(190,120,40,.35);
+  transform:rotate(2deg);
+}
+/* 第7步：开饭 */
+.s7{
+  border:2.2px solid var(--green);border-left:10px solid var(--green);
+  background:linear-gradient(165deg,var(--green-bg),#f8fdf9 70%);
+  box-shadow:0 8px 20px rgba(90,150,110,.16);
+}
+.s7 .ic{background:#fff;border-color:var(--green);width:54px;height:54px;left:12px}
+.s7 .no{background:var(--green);width:26px;height:26px;left:56px;font-size:.9rem}
+.s7 h3{color:var(--green-deep);font-size:1.5rem}
+.s7 .big{color:var(--green-deep);font-size:1.18rem}
+.s7 .ribbon{background:linear-gradient(100deg,#5f9c72,var(--green-deep));box-shadow:0 3px 8px rgba(80,140,100,.3)}
+
+/* 小票模拟 */
+.ticket{
+  margin-top:12px;background:#fff;border:2px dashed var(--orange);border-radius:14px;
+  padding:12px 14px 10px;position:relative;
+}
+.ticket::before,.ticket::after{
+  content:'';position:absolute;top:50%;width:16px;height:16px;border-radius:50%;
+  background:var(--orange-bg);border:2px dashed var(--orange);
+}
+.ticket::before{left:-11px;transform:translateY(-50%);clip-path:inset(0 0 0 50%)}
+.ticket::after{right:-11px;transform:translateY(-50%);clip-path:inset(0 50% 0 0)}
+.ticket .th{
+  text-align:center;font-family:var(--cn);font-weight:400;font-size:1.1rem;color:var(--orange-deep);
+  border-bottom:2px dotted var(--orange-line);padding-bottom:6px;margin-bottom:4px;letter-spacing:2px;
+}
+.ticket .t{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dotted var(--orange-line);font-size:.92rem}
+.ticket .t:last-child{border-bottom:none}
+.ticket .t .k{color:var(--ink);font-weight:600}
+.ticket .t b{font-family:var(--cn);font-weight:400;color:var(--orange-deep);font-size:1.12rem;letter-spacing:.5px}
+.ticket .t .use{color:var(--sub);font-size:.78rem}
+.ticket .plate{color:#fff;background:linear-gradient(100deg,var(--orange),#c98336);border-radius:9px;padding:2px 14px;font-size:1.18rem;box-shadow:0 2px 5px rgba(190,120,40,.3)}
+.fishgo{
+  margin-top:10px;background:#fff;border:1.8px dashed var(--orange);border-radius:12px;
+  padding:8px 13px;font-size:.92rem;color:var(--orange-deep);
+}
+.fishgo .f{
+  display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;
+  border-radius:50%;background:var(--orange-bg);border:1.6px solid var(--orange);
+  margin-right:7px;vertical-align:-0.55rem;font-size:1.1rem;
+}
+.alarm{
+  margin-top:10px;background:#fff;border:2px solid var(--red);border-radius:12px;
+  padding:9px 14px;color:var(--red-deep);font-weight:700;font-size:1rem;
+  display:flex;align-items:center;gap:10px;box-shadow:0 4px 10px rgba(190,110,110,.12);
+}
+.alarm .a-ic{font-size:1.4rem;flex:none}
+.alarm.green{border-color:var(--green);color:var(--green-deep);box-shadow:0 4px 10px rgba(90,150,110,.12)}
+.alarm.gate{border-color:var(--purple);color:var(--purple-deep);box-shadow:0 4px 10px rgba(140,110,190,.12);font-weight:600}
+
+/* 出餐口小步骤 */
+.mini{margin-top:10px;background:#fff;border:1.6px solid var(--purple-line);border-radius:13px;padding:10px 14px}
+.mini .mi{display:flex;gap:9px;align-items:flex-start;font-size:.92rem;padding:4px 0}
+.mini .mi:not(:last-child){border-bottom:1px dotted var(--purple-line)}
+.mini .n{
+  flex:none;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--purple-bg);
+  border:1.4px solid var(--purple);color:var(--purple-deep);font-size:.78rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.mini b{color:var(--purple-deep)}
+
+/* 提示原文 */
+.quote{
+  margin-top:9px;font-size:.85rem;color:var(--red-deep);background:var(--red-bg);
+  border-left:4px solid var(--red);border-radius:0 10px 10px 0;padding:6px 11px;
+}
+
+/* ===== 钥匙表 ===== */
+.keys{
+  background:var(--paper);border-radius:18px;padding:18px 20px 14px;
+  box-shadow:0 6px 16px rgba(85,120,160,.08);border:1.6px solid var(--blue-line);
+}
+.keys h4{font-family:var(--cn);font-weight:400;font-size:1.4rem;color:#485e74;margin-bottom:10px}
+.krow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--blue-line);font-size:.94rem;flex-wrap:wrap}
+.krow:last-child{border-bottom:none}
+.chip{
+  flex:none;color:#fff;border-radius:20px;padding:4px 10px;font-weight:700;font-size:.9rem;
+  width:98px;text-align:center;box-shadow:0 2px 5px rgba(85,120,160,.2);
+}
+.chip.c1{background:var(--purple)} .chip.c2{background:var(--orange)} .chip.c3{background:var(--blue)}
+.chip.c4{background:var(--sub)} .chip.c5{background:var(--green)} .chip.c6{background:#b0803f}
+.krow .use{color:var(--ink)}
+.krow .use b{color:var(--blue-deep)}
+
+/* ===== FAQ ===== */
+.fq{
+  background:#fff;border:1.4px solid var(--blue-line);border-radius:14px;
+  padding:11px 14px;font-size:.92rem;display:flex;gap:11px;align-items:flex-start;
+}
+.fq .qic{
+  flex:none;display:inline-flex;width:2.1rem;height:2.1rem;border-radius:50%;
+  align-items:center;justify-content:center;font-size:1.1rem;
+  background:var(--blue-bg);border:1.6px solid var(--blue-line);
+}
+.fq b{color:#42586e;font-weight:700}
+.fq span{color:var(--sub)}
+.fq span em{font-style:normal;color:var(--red-deep)}
+.faqs{display:grid;grid-template-columns:1fr;gap:9px}
+.fq.f1 .qic{background:var(--purple-bg);border-color:var(--purple-line)}
+.fq.f2 .qic{background:var(--blue-bg);border-color:var(--blue-line)}
+.fq.f3 .qic{background:var(--orange-bg);border-color:var(--orange-line)}
+.fq.f4 .qic{background:var(--green-bg);border-color:var(--green-line)}
+.fq.f5 .qic{background:var(--red-bg);border-color:var(--red-line)}
+
+/* ===== 直达按钮 ===== */
+.go2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.go2 a{
+  text-decoration:none;font-size:.9rem;font-weight:700;border-radius:24px;padding:9px 22px;
+  box-shadow:0 4px 12px rgba(85,120,160,.16);transition:transform .15s;
+}
+.go2 a:hover{transform:translateY(-1px)}
+.go2 .a1{background:linear-gradient(100deg,#8fb3d8,#5f8cba);color:#fff}
+.go2 .a2{background:#fff;color:var(--purple-deep);border:1.8px solid var(--purple)}
+
+/* ===== 页脚 ===== */
+.ft{text-align:center;margin-top:28px;padding-top:14px;border-top:2px dashed var(--blue-line)}
+.ft .fishline{font-size:1.15rem;letter-spacing:10px;opacity:.85}
+.ft .en{font-family:var(--en);font-size:2.1rem;color:var(--blue);line-height:1.15}
+.ft p{font-size:.87rem;color:var(--sub);margin-top:4px}
+
+@media(max-width:760px){
+  .mem{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  body{padding:14px 8px 36px}
+  .bridge{flex-direction:column;gap:6px}
+  .hd h1{font-size:2rem}
+  .hd .en{font-size:1.7rem}
+  .must{padding:10px 12px;gap:10px}
+  .must .mtxt b{font-size:1.15rem}
+  .mem{gap:7px}
+  .mem .m{padding:10px 6px 9px;border-width:1.6px}
+  .mem .m .ic{width:44px;height:44px;font-size:1.5rem}
+  .mem .m b{font-size:1.06rem}
+  .mem .m span{font-size:.66rem}
+  .step{padding:12px 12px 12px 70px}
+  .step .ic{width:44px;height:44px;left:10px;font-size:1.4rem;box-shadow:0 0 0 4px var(--bg)}
+  .step .no{left:46px}
+  .s4 .ic,.s7 .ic{width:48px;height:48px}
+  .s4 .no,.s7 .no{left:50px}
+  .step h3{font-size:1.25rem}
+  .s4 h3{font-size:1.3rem}
+  .ribbon{right:10px;font-size:.7rem;padding:2px 12px}
+  .ticket .t{flex-wrap:wrap;gap:0 8px}
+  .ticket .t .use{width:100%;padding-left:2px}
+  .bridge .b{font-size:.76rem;padding:5px 10px}
+  .bridge .b b{font-size:1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <div class="bubble"></div>
+    <div class="fishline">🐟 · 🍚 · 🐟</div>
+    <div class="en">Guest Guide</div>
+    <h1><span class="fish">🐟</span>食客领餐指南</h1>
+    <div class="sub">七步吃上饭 · 记住四样钥匙就<b>不会出错</b> · <span style="color:var(--blue-deep)">12.10 更新</span></div>
+  </header>
+
+  <!-- 最要紧的一句话 -->
+  <div class="must">
+    <span class="mic">📸</span>
+    <div class="mtxt">
+      <b>最重要：第 4 步下单后的小票，请立刻截图保存！</b>
+      <span>小票只弹一次，丢了很难补 —— 单号和餐牌号全在上面。</span>
+    </div>
+  </div>
+
+  <!-- 四把钥匙 -->
+  <div class="mem">
+    <div class="m m1"><span class="tag">进店</span><div class="ic">🚪</div><b>今日口令</b><span>食堂 · 出餐口都要输</span></div>
+    <div class="m m4"><span class="tag">账号</span><div class="ic">🐟</div><b>食堂账号</b><span>QQ 号 + 4~6 位密码</span></div>
+    <div class="m m2"><span class="tag">领餐</span><div class="ic">🍽</div><b>餐牌号</b><span>Aa001 式 · 下单发放</span></div>
+    <div class="m m3"><span class="tag">下载</span><div class="ic">🔑</div><b>领取密码</b><span>每本书不同 · 出餐口用</span></div>
+  </div>
+
+  <!-- 两端一体 -->
+  <div class="bridge">
+    <div class="b"><b>🍚 小食堂</b><span>点菜 · 下单 · 查进度</span></div>
+    <div class="arrow">⇄ 同一个账号 ⇄</div>
+    <div class="b"><b>🍽 出餐口</b><span>登录 · 领餐 · 下载副本</span></div>
+  </div>
+  <p style="text-align:center;font-size:.84rem;color:var(--sub);margin:-10px 0 20px">食堂是账本，出餐口只照着账本发餐 —— 没在食堂下单，出餐口领不到。</p>
+
+  <div class="line">
+
+  <!-- 第1步 -->
+  <div class="step s1">
+    <span class="no">1</span><span class="ic">🚪</span>
+    <h3>进店</h3>
+    <p><span class="act do">要做的</span>食堂 <b class="big">不定期、不定时开业</b>，开业时在门口输 <b class="big">今日口令</b>。</p>
+    <p class="dim">点 👁 可以核对有没有打错；口令不会被记住，没开业时谁都进不去。</p>
+  </div>
+
+  <!-- 第2步 -->
+  <div class="step s2">
+    <span class="no">2</span><span class="ic">📚</span>
+    <h3>点菜</h3>
+    <p><span class="act do">要做的</span>挑书「加入餐盘」。只有标 <b class="big nw">「可领餐」</b> 的书才能真正领到。</p>
+  </div>
+
+  <!-- 第3步 -->
+  <div class="step s3">
+    <span class="no">3</span><span class="ic">📮</span>
+    <h3>收验证码</h3>
+    <p><span class="act do">要做的</span>填 <b>QQ 邮箱</b>，收 <b class="big">【小鱼开饭啦】</b>邮件，<b class="big">标题里直接写着 6 位码</b>，填回去就行。</p>
+    <p class="dim">5 分钟内有效 · 没收到先看垃圾箱 · 餐盘空的不发码 · 超时点重新发送。</p>
+  </div>
+
+  <!-- 第4步：关键 -->
+  <div class="step s4">
+    <span class="ribbon">✨ 最关键</span>
+    <span class="no">4</span><span class="ic">🧾</span>
+    <h3>下单成功 → 立刻截图！</h3>
+    <p><span class="act see">会看到</span>弹出的「小票」上有两样，<b class="big">只弹一次</b>：</p>
+    <div class="ticket">
+      <div class="th">🐟 SodaFish 小票 🐟</div>
+      <div class="t"><span class="k">单号</span><b>SF-xxxxx</b><span class="use">赞赏备注填它</span></div>
+      <div class="t"><span class="k">🍽 餐牌号</span><b class="plate">Aa001</b><span class="use">按顺序发 · 全店唯一</span></div>
+    </div>
+    <div class="fishgo"><span class="f">🐟</span>领餐只认餐牌号这一种方式：餐牌号旁边有颗<b>小鱼图标</b>，点一下直达「出餐口」。想留查询凭证？点「复制全部信息」就能一起存下。</div>
+    <div class="alarm"><span class="a-ic">📸</span>小票只弹一次 —— 不截图，丢了很难补！</div>
+  </div>
+
+  <!-- 第5步 -->
+  <div class="step s5">
+    <span class="no">5</span><span class="ic">⏳</span>
+    <h3>等开饭</h3>
+    <p><span class="act do">要做的</span>按店主方式赞赏，<b class="big">转账备注填单号</b>；点弹窗「查看我的订单」，或输 <b>单号＋凭证</b> 看进度。</p>
+    <p class="dim">待核对 → 已核对 → <b class="nw">已发放</b> · 只有变成「已发放」，出餐口才会放餐。</p>
+  </div>
+
+  <!-- 第6步 -->
+  <div class="step s6">
+    <span class="no">6</span><span class="ic">🔐</span>
+    <h3>出餐口：双钥进门</h3>
+    <p><span class="act do">要做的</span>到出餐口，用 <b class="big">食堂同一个账号</b> 登录，再输 <b class="big">今日口令</b>，两把一起才进门。</p>
+    <div class="mini">
+      <div class="mi"><span class="n">1</span><div><b>账号</b>：QQ 号 + 4~6 位数字密码；忘密码就用「验证码登录」，收邮箱 6 位码。</div></div>
+      <div class="mi"><span class="n">2</span><div><b>今日口令</b>：和食堂同一个口令，食堂打烊出餐口也关门。</div></div>
+      <div class="mi"><span class="n">3</span><div><b>为什么必须同账号</b>：餐牌号绑的是下单账号，换号就领不了，防代领。</div></div>
+    </div>
+  </div>
+
+  <!-- 第7步 -->
+  <div class="step s7">
+    <span class="ribbon">🍚 开饭啦</span>
+    <span class="no">7</span><span class="ic">🍽</span>
+    <h3>填餐牌号，领专属副本</h3>
+    <p><span class="act do">要做的</span>「领取码」填<b class="big nw">餐牌号</b>（Aa001），再输<b class="big">本书领取密码</b>，点领取。</p>
+    <p class="dim">出餐口会回查食堂账本：这单在不在、发没发放、是不是你的单、书对不对、密码对不对，全对才发餐。<b>每本书的密码不一样，别拿别的书的密码来领。</b></p>
+    <div class="alarm green"><span class="a-ic">🎁</span>领到的是带你身份指纹的专属副本 —— 勿转发，外传能凭领取记录查到人。</div>
+  </div>
+
+  </div><!-- /line -->
+
+  <!-- 领完之后 -->
+  <div class="keys" style="margin-top:20px">
+    <h4>🍚 领完之后会发生什么</h4>
+    <div class="krow"><span class="chip c3">食堂</span><div class="use">「我的餐桌」里这张单自动变成 <b>🍚 已取餐</b>，还记下取餐时间</div></div>
+    <div class="krow"><span class="chip c5">台账</span><div class="use">店主后台「领餐台账」同步显示 <b>已领</b>，谁领的、几点领的都有</div></div>
+    <div class="krow"><span class="chip c2">重领</span><div class="use">想再下一份？用 <b>同一个账号</b> 在出餐口再填一次餐牌号即可，每次都留痕</div></div>
+  </div>
+
+  <!-- 钥匙表 -->
+  <div class="keys" style="margin-top:14px">
+    <h4>🔑 六把钥匙，各管各的</h4>
+    <div class="krow"><span class="chip c1">今日口令</span><div class="use">进食堂、进出餐口都要输 · <b>两边同一个</b></div></div>
+    <div class="krow"><span class="chip c6">食堂账号</span><div class="use">QQ 号 + 密码 · <b>食堂和出餐口共用</b>，出餐口领餐必须同号</div></div>
+    <div class="krow"><span class="chip c2">餐牌号</span><div class="use">出餐口的「领取码」<b>就填它</b> · Aa001 这种</div></div>
+    <div class="krow"><span class="chip c3">单号</span><div class="use">转账<b>备注</b>＋查进度</div></div>
+    <div class="krow"><span class="chip c4">查询凭证</span><div class="use">只在「我的订单」<b>查进度</b>用</div></div>
+    <div class="krow"><span class="chip c5">领取密码</span><div class="use">每本书一套 · <b>店主单独发、随时可换新</b>，旧密码立刻失效；清单在食堂后台「出餐口 → 领取密码」</div></div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="keys" style="margin-top:14px">
+    <h4>🩹 卡住了？七条对症</h4>
+    <div class="faqs">
+      <div class="fq f1"><span class="qic">📮</span><div><b>没收到验证码：</b><span>看垃圾箱，确认是 @qq.com 邮箱；码只活 <em>5 分钟</em>，超时点重新发。</span></div></div>
+      <div class="fq f2"><span class="qic">🚪</span><div><b>口令进不去：</b><span>口令可能换新了，找店主要当天的；<em>食堂没开业时，出餐口同样进不去</em>。</span></div></div>
+      <div class="fq f3"><span class="qic">🧾</span><div><b>小票 / 凭证丢了：</b><span>在下过单的设备打开「我的餐桌」；换设备就找店主按 QQ 邮箱对单，餐牌号也能补给你。</span></div></div>
+      <div class="fq f4"><span class="qic">⏳</span><div><b>出餐口说「还在核对中」：</b><span>说明单子还没发放。回食堂「我的餐桌」看到 <b class="nw">已发放</b> 再去，别急～</span></div></div>
+      <div class="fq f5"><span class="qic">🔍</span><div><b>说「账本里没有这个餐牌号」：</b><span>八成是打错了。<em>餐牌号是 Aa + 三位数</em>（如 Aa003），照「我的餐桌」里的抄，别把取餐码当餐牌号。</span></div></div>
+      <div class="fq f5"><span class="qic">🐟</span><div><b>说「不能代领 / 账号不符」：</b><span>这张单是另一个食堂账号下的。<em>换回下单那个 QQ 号登录</em>再来领，别人代不了。</span></div></div>
+      <div class="fq f3"><span class="qic">🔑</span><div><b>密码不对：</b><span>店主会随时给每本书换新密码，旧的一换就失效。用店主发给<b>这本书</b>的最新密码，原样输入；不确定就看食堂后台「出餐口 → 领取密码」清单。</span></div></div>
+    </div>
+  </div>
+
+  <!-- 直达 -->
+  <div class="go2">
+    <a class="a1" href="https://wbapp-gs3eugedcgdizs2ix64qgs.app.workbuddy.host/?sharecode=MDRBOBFSHV" target="_blank" rel="noopener noreferrer">🍚 进小食堂</a>
+    <a class="a2" href="https://book-stamp-trace.app.workbuddy.host/?sharecode=WIBFHVAXWJ" target="_blank" rel="noopener noreferrer">🍽 去出餐口</a>
+  </div>
+
+  <footer class="ft">
+    <div class="fishline">🐟 · 🍚 · 🐟</div>
+    <div class="en">Enjoy your meal, dear</div>
+    <p>欢迎光临 SodaFish 小食堂 ♡ 不定期上架鱼饭套餐和饭后甜点～</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
